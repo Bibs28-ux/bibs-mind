@@ -1,0 +1,144 @@
+import { state, subscribe, update, exportData, importData, resetAll } from './store.js';
+import { openSheet, closeSheet, getSheetActions, formData, toast, esc, today } from './ui.js';
+import * as pomo from './pomodoro.js';
+import { choreReminder } from './views/chores.js';
+import home from './views/home.js';
+import vision from './views/vision.js';
+import tasks from './views/tasks.js';
+import health, { applyHealthImport } from './views/health.js';
+import kitchen from './views/kitchen.js';
+import bani from './views/money.js';
+import { seedFinance } from './data/finance.js';
+import * as sync from './sync.js';
+import { initImages } from './images.js';
+
+const views = { home, vision, tasks, health, kitchen, bani };
+const root = document.getElementById('view');
+let current = home;
+let lastRoute = '';
+
+function route() {
+  const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  const [name = 'home', sub = ''] = path.split('/');
+  return { name: views[name] ? name : (name === 'import' ? 'import' : 'home'), sub, params: new URLSearchParams(query) };
+}
+
+function render() {
+  const r = route();
+
+  // Apple Health shortcut lands here: #/import?date=...&sleep=...&steps=...
+  if (r.name === 'import') {
+    // Leave the import address first, so the re-render after saving doesn't import twice.
+    history.replaceState(null, '', '#/health');
+    toast(applyHealthImport(r.params));
+    return;
+  }
+
+  current = views[r.name];
+  const key = `${r.name}/${r.sub}`;
+  const scrollY = key === lastRoute ? window.scrollY : 0;
+  root.innerHTML = current.render(r.sub, r.params);
+  current.after?.(root, r.sub);
+  window.scrollTo(0, scrollY);
+  lastRoute = key;
+
+  document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === r.name));
+  pomo.tick();
+}
+
+/* ---------- One set of event listeners for the whole app ---------- */
+function dispatch(ev, type) {
+  const el = ev.target.closest(`[data-${type}]`);
+  if (!el) return;
+  const name = el.dataset[type];
+  const inSheet = el.closest('#sheet');
+  const handler = (inSheet && getSheetActions()[name]) || current.actions?.[name] || globalActions[name];
+  if (!handler) return;
+  if (type === 'submit') ev.preventDefault();
+  handler(el, ev);
+}
+for (const host of [root, document.getElementById('sheet')]) {
+  host.addEventListener('click', e => dispatch(e, 'act'));
+  host.addEventListener('change', e => dispatch(e, 'change'));
+  host.addEventListener('input', e => dispatch(e, 'input'));
+  host.addEventListener('submit', e => dispatch(e, 'submit'));
+}
+document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+document.querySelector('.tabbar').addEventListener('pointerdown', e => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (!a || e.button > 0) return;
+  if (location.hash !== a.getAttribute('href')) location.hash = a.getAttribute('href');
+});
+
+/* ---------- Actions available everywhere ---------- */
+const globalActions = {
+  'close-sheet': () => closeSheet(),
+  'pomo-start': () => pomo.start(),
+  'pomo-pause': () => pomo.pause(),
+  settings: () => openSettings(),
+};
+
+function openSettings() {
+  openSheet(`
+    <h2>Setări</h2>
+    <form data-submit="save-profile">
+      <label class="field"><span>Cum să te salut?</span>
+        <input class="input" name="name" value="${esc(state.profile.name)}" placeholder="Numele tău" autocomplete="given-name"></label>
+      <button class="btn block">Salvează</button>
+    </form>
+    <div class="stack" style="margin-top:18px">
+      <div class="card-title">Datele tale</div>
+      <button class="btn block" data-act="open-sync">${sync.signedIn() ? 'Sincronizare: pornită ✓' : 'Sincronizează telefonul cu laptopul'}</button>
+      <p class="muted small">${sync.signedIn() ? 'Datele se păstrează online și pe acest dispozitiv.' : 'Deocamdată datele stau doar pe acest dispozitiv.'} Fă din când în când o copie de siguranță.</p>
+      <div class="grid-2">
+        <button class="btn soft" data-act="export">Exportă copie</button>
+        <label class="btn soft">Importă copie<input type="file" accept="application/json" data-change="import" hidden></label>
+      </div>
+      <button class="btn danger" data-act="reset">Șterge toate datele</button>
+    </div>`, {
+    'open-sync': () => sync.openSyncSheet(),
+    'save-profile': form => { update(s => { s.profile.name = formData(form).name.trim(); }); closeSheet(); toast('Salvat'); },
+    export: () => {
+      const blob = new Blob([exportData()], { type: 'application/json' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `bibs-mind-${today()}.json` });
+      a.click();
+      URL.revokeObjectURL(a.href);
+    },
+    import: async input => {
+      const file = input.files[0];
+      if (!file) return;
+      try { importData(await file.text()); closeSheet(); toast('Date importate'); }
+      catch { toast('Fișierul nu e o copie Bib’s mind validă'); }
+    },
+    reset: async () => { if (confirm('Ștergi toate datele de pe acest dispozitiv? Nu se poate anula. Copia online (dacă e pornită sincronizarea) rămâne.')) { await sync.forget(); resetAll(); } },
+  });
+}
+
+/* ---------- Start ---------- */
+seedFinance(state, update);
+sync.startSync();
+initImages();
+subscribe(render);
+window.addEventListener('aura:render', () => render());
+window.addEventListener('hashchange', render);
+setInterval(pomo.tick, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); choreReminder(); } });
+render();
+setTimeout(choreReminder, 1200);
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // A home-screen app on iPhone stays open for days, so look for a new version each time it comes back
+  // to the front, and reload once the new version has taken over (only if an older one was running).
+  const hadOld = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadOld || reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}

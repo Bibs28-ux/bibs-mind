@@ -1,0 +1,15 @@
+{
+  "name": "Bib's mind",
+  "short_name": "Bib's mind",
+  "lang": "ro",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf1f1",
+  "theme_color": "#fbeff0",
+  "icons": [
+    { "src": "icon-180.png?v=3", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png" }
+  ]
+}

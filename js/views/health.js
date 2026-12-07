@@ -1,0 +1,376 @@
+import { state, update } from '../store.js';
+import { esc, uid, today, addDays, daysBetween, parseISO, iso, shortDate, MONTHS, DAYS_SHORT, cap, formData, openSheet, closeSheet, toast, icon } from '../ui.js';
+
+/* =========================================================
+   Shared helpers (also used by the home page)
+   ========================================================= */
+
+const hoursBetween = (bed, wake) => {
+  const [bh, bm] = bed.split(':').map(Number), [wh, wm] = wake.split(':').map(Number);
+  let m = (wh * 60 + wm) - (bh * 60 + bm);
+  if (m <= 0) m += 24 * 60;
+  return m / 60;
+};
+const fmtH = h => `${Math.floor(h)}h ${String(Math.round((h % 1) * 60)).padStart(2, '0')}m`;
+
+export function lastSleep() {
+  return [...state.sleep].sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+}
+
+function upsertSleep(s, entry) {
+  const i = s.sleep.findIndex(x => x.date === entry.date);
+  if (i >= 0) s.sleep[i] = { ...s.sleep[i], ...entry };
+  else s.sleep.push({ id: uid(), ...entry });
+}
+
+/** Average cycle and period length from the logged history (defaults 28 / 5). */
+function averages() {
+  const ps = [...state.cycle.periods].sort((a, b) => a.start.localeCompare(b.start));
+  const gaps = [];
+  for (let i = 1; i < ps.length; i++) {
+    const g = daysBetween(ps[i - 1].start, ps[i].start);
+    if (g >= 18 && g <= 45) gaps.push(g);
+  }
+  const lens = ps.filter(p => p.end).map(p => daysBetween(p.start, p.end) + 1).filter(n => n > 0 && n < 12);
+  const avg = (arr, def) => arr.length ? Math.round(arr.slice(-6).reduce((a, b) => a + b, 0) / Math.min(arr.length, 6)) : def;
+  return { cycle: avg(gaps, state.cycle.avgCycle || 28), period: avg(lens, state.cycle.avgPeriod || 5), ps };
+}
+
+export function cycleInfo() {
+  const { cycle, period, ps } = averages();
+  if (!ps.length) return null;
+  const last = ps[ps.length - 1];
+  const t = today();
+  const day = daysBetween(last.start, t) + 1;
+  let next = addDays(last.start, cycle);
+  while (next <= t && daysBetween(last.start, t) > cycle + 10) next = addDays(next, cycle);
+  const ovu = addDays(next, -14);
+  const lastEnd = last.end || addDays(last.start, period - 1);
+  return {
+    day, cycle, period, last, next, ovu,
+    fertileStart: addDays(ovu, -5), fertileEnd: addDays(ovu, 1),
+    inPeriod: t >= last.start && t <= lastEnd,
+    open: !last.end && day <= 10,
+    daysToNext: daysBetween(t, next),
+  };
+}
+
+/* =========================================================
+   Apple Health import — the iOS Shortcut opens #/import?...
+   ========================================================= */
+export function applyHealthImport(params) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : today();
+  const got = [];
+  update(s => {
+    const sleep = parseFloat((params.get('sleep') || '').replace(',', '.'));
+    const bed = params.get('bed'), wake = params.get('wake');
+    if (sleep > 0 || (bed && wake)) {
+      const hours = sleep > 0 ? (sleep > 24 ? sleep / 60 : sleep) : hoursBetween(bed, wake);
+      upsertSleep(s, { date, hours, bed: bed || '', wake: wake || '', quality: s.sleep.find(x => x.date === date)?.quality || 0, source: 'Apple Health' });
+      got.push('somn');
+    }
+    const steps = parseInt(params.get('steps'), 10);
+    const kcal = parseInt(params.get('kcal'), 10);
+    if (steps >= 0 || kcal >= 0) {
+      s.fitness.days[date] = { ...s.fitness.days[date], ...(steps >= 0 && { steps }), ...(kcal >= 0 && { kcal }), source: 'Apple Health' };
+      got.push('pași');
+    }
+    const wType = params.get('workout'), wMin = parseInt(params.get('wmin'), 10);
+    if (wType && wMin > 0 && !s.fitness.workouts.some(w => w.date === date && w.type === wType && w.minutes === wMin)) {
+      s.fitness.workouts.push({ id: uid(), date, type: wType, minutes: wMin, kcal: parseInt(params.get('wkcal'), 10) || 0, source: 'Apple Health' });
+      got.push('antrenament');
+    }
+    const period = params.get('period');
+    if (period === 'start' && !s.cycle.periods.some(p => p.start === date)) { s.cycle.periods.push({ start: date, end: '' }); got.push('ciclu'); }
+    if (period === 'end') {
+      const open = [...s.cycle.periods].sort((a, b) => b.start.localeCompare(a.start)).find(p => !p.end && p.start <= date);
+      if (open) { open.end = date; got.push('ciclu'); }
+    }
+  });
+  return got.length ? `Importat din Apple Health: ${got.join(', ')}` : 'Nu am găsit date de importat';
+}
+
+function healthSheet() {
+  const base = `${location.origin}${location.pathname}#/import`;
+  openSheet(`
+    <h2>Conectează Apple Health</h2>
+    <div class="stack recipe-body">
+      <p>Aplicațiile web nu pot citi direct din Apple Health, așa că folosim o scurtătură (Shortcuts) care trimite datele în Bib's mind o dată pe zi.</p>
+      <ol>
+        <li>Deschide <b>Scurtături</b> → <b>Automatizare</b> → <b>Automatizare nouă</b> → <b>Ora din zi</b>, de exemplu 09:00, zilnic, <b>Rulează imediat</b>.</li>
+        <li>Adaugă acțiuni <b>Găsește mostre de sănătate</b> pentru: <i>Analiză somn</i> (ultima zi), <i>Pași</i> (azi, suma), <i>Energie activă</i>, <i>Antrenamente</i> și <i>Flux menstrual</i>.</li>
+        <li>La final adaugă <b>Deschide URL</b> cu adresa de mai jos, completată cu valorile găsite.</li>
+      </ol>
+      <label class="field"><span>Adresa pentru scurtătură</span>
+        <textarea class="textarea" readonly style="min-height:120px;font-size:13px">${esc(base)}?date=AAAA-LL-ZZ&sleep=7.5&bed=23:10&wake=06:40&steps=8400&kcal=420&workout=Alergare&wmin=30&period=start</textarea></label>
+      <p class="muted small">Toate câmpurile sunt opționale: <code>sleep</code> în ore (sau <code>bed</code> + <code>wake</code>), <code>steps</code>, <code>kcal</code>, <code>workout</code> + <code>wmin</code>, <code>period=start</code> sau <code>period=end</code>. Când nu ai ceasul la tine, adaugi manual din fiecare secțiune.</p>
+      <button class="btn block" data-act="copy-url">Copiază adresa</button>
+    </div>`, {
+    'copy-url': () => navigator.clipboard?.writeText(base).then(() => toast('Adresă copiată')),
+  });
+}
+
+/* =========================================================
+   Sleep
+   ========================================================= */
+function sleepView() {
+  const t = today();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
+  const byDate = Object.fromEntries(state.sleep.map(s => [s.date, s]));
+  const week = days.map(d => byDate[d]).filter(Boolean);
+  const avg = week.length ? week.reduce((a, s) => a + s.hours, 0) / week.length : 0;
+  const last = lastSleep();
+  const max = Math.max(9, ...week.map(s => s.hours));
+  const recent = [...state.sleep].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+  const Q = ['', '😣', '😕', '😐', '🙂', '😴'];
+
+  return `
+    <section class="glass card">
+      <div class="card-title">Noaptea trecută</div>
+      <div class="row" style="align-items:flex-end;margin-top:6px">
+        <div class="stat">${last ? fmtH(last.hours) : '—'}</div>
+        <span class="spacer"></span>
+        <div class="muted small" style="text-align:right">${last ? `${last.bed && last.wake ? `${last.bed} → ${last.wake}<br>` : ''}${last.source === 'Apple Health' ? 'din Apple Health' : 'adăugat manual'}` : ''}</div>
+      </div>
+      <div class="bars" aria-label="Somn ultimele 7 nopți">
+        ${days.map(d => `<div class="${d === t ? 'today' : ''}"><span>${byDate[d] ? byDate[d].hours.toFixed(1) : ''}</span><i style="height:${byDate[d] ? byDate[d].hours / max * 100 : 0}%"></i>${DAYS_SHORT[(parseISO(d).getDay() + 6) % 7]}</div>`).join('')}
+      </div>
+      <p class="muted small" style="margin-top:10px">Media pe 7 nopți: <b>${avg ? fmtH(avg) : '—'}</b></p>
+    </section>
+
+    <form class="glass card stack" style="margin-top:14px" data-submit="add-sleep">
+      <div class="card-title">Adaugă manual</div>
+      <div class="grid-2">
+        <label class="field"><span>M-am culcat</span><input class="input" type="time" name="bed" value="23:00" required></label>
+        <label class="field"><span>M-am trezit</span><input class="input" type="time" name="wake" value="07:00" required></label>
+        <label class="field"><span>Dimineața zilei</span><input class="input" type="date" name="date" value="${t}" max="${t}" required></label>
+        <label class="field"><span>Cum am dormit</span><select class="select" name="quality">${[5, 4, 3, 2, 1].map(q => `<option value="${q}">${Q[q]} ${q}/5</option>`).join('')}</select></label>
+      </div>
+      <button class="btn">Salvează somnul</button>
+    </form>
+
+    ${recent.length ? `<div class="group-label">Istoric</div><div class="list">${recent.map(s => `
+      <div class="item"><span class="txt">${shortDate(s.date)} · <b style="font-weight:500">${fmtH(s.hours)}</b> ${Q[s.quality] || ''}<div class="meta">${s.bed && s.wake ? `${s.bed} → ${s.wake} · ` : ''}${s.source === 'Apple Health' ? 'Apple Health' : 'manual'}</div></span>
+      <button class="del" data-act="del-sleep" data-id="${s.id}" aria-label="Șterge">×</button></div>`).join('')}</div>` : ''}`;
+}
+
+/* =========================================================
+   Cycle
+   ========================================================= */
+let calMonth = today().slice(0, 7);
+
+function cycleView() {
+  const info = cycleInfo();
+  const { cycle, period, ps } = averages();
+  const [y, m] = calMonth.split('-').map(Number);
+  const first = new Date(y, m - 1, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const count = new Date(y, m, 0).getDate();
+  const t = today();
+
+  const actual = new Set();
+  ps.forEach(p => {
+    const end = p.end || (p === ps[ps.length - 1] && info?.open ? t : addDays(p.start, period - 1));
+    for (let d = p.start; d <= end; d = addDays(d, 1)) actual.add(d);
+  });
+  const predicted = new Set(), fertile = new Set(), ovu = new Set();
+  if (info) {
+    for (let k = 0; k < 4; k++) {
+      const start = addDays(info.next, k * cycle);
+      for (let i = 0; i < period; i++) predicted.add(addDays(start, i));
+      const o = addDays(start, -14);
+      ovu.add(o);
+      for (let i = -5; i <= 1; i++) fertile.add(addDays(o, i));
+    }
+  }
+
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<span></span>');
+  for (let dd = 1; dd <= count; dd++) {
+    const d = iso(new Date(y, m - 1, dd));
+    const cls = actual.has(d) ? 'period' : predicted.has(d) && d > t ? 'predicted' : ovu.has(d) ? 'ovu' : fertile.has(d) ? 'fertile' : '';
+    cells.push(`<span class="d ${cls} ${d === t ? 'today' : ''}">${dd}</span>`);
+  }
+
+  let headline = 'Începe prin a nota prima zi a ultimei menstruații.';
+  if (info) {
+    headline = info.inPeriod ? `Ziua ${info.day} · menstruație`
+      : info.daysToNext > 0 ? `Următoarea menstruație în ~${info.daysToNext} ${info.daysToNext === 1 ? 'zi' : 'zile'}`
+      : info.daysToNext === 0 ? 'Menstruația e estimată azi' : `Întârziere de ${-info.daysToNext} ${info.daysToNext === -1 ? 'zi' : 'zile'}`;
+  }
+
+  return `
+    <section class="glass card" style="position:relative;overflow:hidden">
+      <div class="card-title">${info ? `Ziua ${info.day} din ciclu` : 'Ciclu'}</div>
+      <div style="font-family:var(--serif);font-size:26px;margin:8px 0 14px">${headline}</div>
+      ${info?.open
+        ? `<button class="btn accent" data-act="period-end">S-a terminat azi</button>`
+        : `<button class="btn accent" data-act="period-start">A început azi</button>`}
+      <button class="btn soft" data-act="period-past">Adaugă o perioadă trecută</button>
+    </section>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="glass"><b>${cycle} zile</b><span>ciclu mediu</span></div>
+      <div class="glass"><b>${period} zile</b><span>menstruație medie</span></div>
+      <div class="glass"><b>${info ? shortDate(info.next) : '—'}</b><span>următoarea, estimat</span></div>
+    </div>
+
+    <section class="glass card" style="margin-top:14px">
+      <div class="row" style="margin-bottom:12px">
+        <button class="icon-btn" data-act="cal-shift" data-n="-1" aria-label="Luna trecută">${icon.left}</button>
+        <b class="spacer" style="text-align:center;font-weight:500;font-size:18px">${cap(MONTHS[m - 1])} ${y}</b>
+        <button class="icon-btn" data-act="cal-shift" data-n="1" aria-label="Luna viitoare">${icon.right}</button>
+      </div>
+      <div class="cal">${DAYS_SHORT.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
+      <div class="legend"><span><i style="background:#f48fb1"></i>Menstruație</span><span><i style="border:1.5px dashed #f48fb1"></i>Estimată</span><span><i style="background:rgba(200,180,242,.8)"></i>Fertilă</span><span><i style="background:#a98cf0"></i>Ovulație</span></div>
+    </section>
+
+    ${ps.length ? `<div class="group-label">Istoric</div><div class="list">${[...ps].reverse().slice(0, 8).map(p => `
+      <div class="item"><span class="txt">${shortDate(p.start)} – ${p.end ? shortDate(p.end) : 'în curs'}<div class="meta">${p.end ? daysBetween(p.start, p.end) + 1 + ' zile' : ''}</div></span>
+      <button class="del" data-act="del-period" data-start="${p.start}" aria-label="Șterge">×</button></div>`).join('')}</div>` : ''}
+
+    <p class="muted small" style="margin:14px 4px">Estimările se bazează pe istoricul tău și devin mai precise după 3–4 cicluri. Nu sunt o metodă de contracepție.</p>`;
+}
+
+/* =========================================================
+   Fitness
+   ========================================================= */
+const WORKOUTS = ['Mers', 'Alergare', 'Sală', 'Pilates', 'Yoga', 'Ciclism', 'Înot', 'Dans', 'Stretching', 'Altul'];
+
+function fitnessView() {
+  const t = today();
+  const f = state.fitness;
+  const todayData = f.days[t] || {};
+  const steps = todayData.steps || 0;
+  const pct = Math.min(100, steps / f.stepGoal * 100);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
+  const max = Math.max(f.stepGoal, ...days.map(d => f.days[d]?.steps || 0));
+  const weekW = f.workouts.filter(w => w.date >= addDays(t, -6));
+  const recent = [...f.workouts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+
+  return `
+    <section class="glass card">
+      <div class="card-title">Pași azi</div>
+      <div class="row" style="align-items:flex-end;margin:6px 0 10px">
+        <div class="stat">${steps.toLocaleString('ro-RO')}<small>/ ${f.stepGoal.toLocaleString('ro-RO')}</small></div>
+        <span class="spacer"></span>
+        <span class="muted small">${todayData.kcal ? `${todayData.kcal} kcal active` : ''}</span>
+      </div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <div class="bars" aria-label="Pași ultimele 7 zile">
+        ${days.map(d => `<div class="${d === t ? 'today' : ''}"><span>${f.days[d]?.steps ? (f.days[d].steps / 1000).toFixed(1) + 'k' : ''}</span><i style="height:${(f.days[d]?.steps || 0) / max * 100}%"></i>${DAYS_SHORT[(parseISO(d).getDay() + 6) % 7]}</div>`).join('')}
+      </div>
+    </section>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="glass"><b>${weekW.length}</b><span>antrenamente / 7 zile</span></div>
+      <div class="glass"><b>${weekW.reduce((a, w) => a + w.minutes, 0)} min</b><span>activ / 7 zile</span></div>
+      <div class="glass"><b>${Math.round(days.reduce((a, d) => a + (f.days[d]?.steps || 0), 0) / 7).toLocaleString('ro-RO')}</b><span>pași / zi, medie</span></div>
+    </div>
+
+    <form class="glass card stack" style="margin-top:14px" data-submit="add-workout">
+      <div class="card-title">Antrenament nou</div>
+      <div class="grid-2">
+        <label class="field"><span>Tip</span><select class="select" name="type">${WORKOUTS.map(w => `<option>${w}</option>`).join('')}</select></label>
+        <label class="field"><span>Minute</span><input class="input" type="number" name="minutes" min="1" max="600" value="30" required></label>
+        <label class="field"><span>Data</span><input class="input" type="date" name="date" value="${t}" max="${t}" required></label>
+        <label class="field"><span>kcal (opțional)</span><input class="input" type="number" name="kcal" min="0" max="5000"></label>
+      </div>
+      <button class="btn">Adaugă antrenament</button>
+    </form>
+
+    <form class="glass card stack" style="margin-top:14px" data-submit="add-steps">
+      <div class="card-title">Pași manual</div>
+      <div class="grid-2">
+        <label class="field"><span>Pași</span><input class="input" type="number" name="steps" min="0" max="100000" value="${steps || ''}" required></label>
+        <label class="field"><span>Data</span><input class="input" type="date" name="date" value="${t}" max="${t}" required></label>
+        <label class="field" style="grid-column:1/-1"><span>Obiectiv zilnic</span><input class="input" type="number" name="goal" min="1000" max="50000" step="500" value="${f.stepGoal}"></label>
+      </div>
+      <button class="btn soft">Salvează</button>
+    </form>
+
+    ${recent.length ? `<div class="group-label">Antrenamente recente</div><div class="list">${recent.map(w => `
+      <div class="item"><span class="txt"><b style="font-weight:500">${esc(w.type)}</b> · ${w.minutes} min${w.kcal ? ` · ${w.kcal} kcal` : ''}<div class="meta">${shortDate(w.date)} · ${w.source === 'Apple Health' ? 'Apple Health' : 'manual'}</div></span>
+      <button class="del" data-act="del-workout" data-id="${w.id}" aria-label="Șterge">×</button></div>`).join('')}</div>` : ''}`;
+}
+
+/* =========================================================
+   Page
+   ========================================================= */
+export default {
+  render(sub) {
+    const tab = ['sleep', 'cycle', 'fitness'].includes(sub) ? sub : 'sleep';
+    return `
+      <header class="topbar">
+        <div><h1 class="page-title">Sănătate</h1></div>
+        <button class="btn small soft" data-act="health-connect">${icon.heart.replace('<svg', '<svg width="16" height="16" fill="none" stroke="#e8577e" stroke-width="2"')} Apple Health</button>
+      </header>
+      <nav class="segmented">
+        <a href="#/health/sleep" class="${tab === 'sleep' ? 'on' : ''}">Somn</a>
+        <a href="#/health/cycle" class="${tab === 'cycle' ? 'on' : ''}">Ciclu</a>
+        <a href="#/health/fitness" class="${tab === 'fitness' ? 'on' : ''}">Fitness</a>
+      </nav>
+      ${tab === 'cycle' ? cycleView() : tab === 'fitness' ? fitnessView() : sleepView()}`;
+  },
+
+  actions: {
+    'health-connect': () => healthSheet(),
+
+    'add-sleep': form => {
+      const f = formData(form);
+      update(s => upsertSleep(s, { date: f.date, bed: f.bed, wake: f.wake, hours: hoursBetween(f.bed, f.wake), quality: +f.quality, source: 'manual' }));
+      toast('Somn salvat');
+    },
+    'del-sleep': el => update(s => { s.sleep = s.sleep.filter(x => x.id !== el.dataset.id); }),
+
+    'period-start': () => update(s => {
+      const t = today();
+      if (!s.cycle.periods.some(p => p.start === t)) s.cycle.periods.push({ start: t, end: '' });
+    }),
+    'period-end': () => update(s => {
+      const open = [...s.cycle.periods].sort((a, b) => b.start.localeCompare(a.start)).find(p => !p.end);
+      if (open) open.end = today();
+    }),
+    'period-past': () => openSheet(`
+      <h2>Perioadă trecută</h2>
+      <form data-submit="save-past">
+        <div class="grid-2">
+          <label class="field"><span>Prima zi</span><input class="input" type="date" name="start" max="${today()}" required></label>
+          <label class="field"><span>Ultima zi</span><input class="input" type="date" name="end" max="${today()}"></label>
+        </div>
+        <button class="btn block">Adaugă</button>
+      </form>`, {
+      'save-past': form => {
+        const f = formData(form);
+        if (f.end && f.end < f.start) { toast('Ultima zi e înainte de prima'); return; }
+        update(s => {
+          s.cycle.periods = s.cycle.periods.filter(p => p.start !== f.start);
+          s.cycle.periods.push({ start: f.start, end: f.end || '' });
+        });
+        closeSheet();
+      },
+    }),
+    'del-period': el => { if (confirm('Ștergi această perioadă?')) update(s => { s.cycle.periods = s.cycle.periods.filter(p => p.start !== el.dataset.start); }); },
+    'cal-shift': el => {
+      const [y, m] = calMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + +el.dataset.n, 1);
+      calMonth = iso(d).slice(0, 7);
+      update(() => {});
+    },
+
+    'add-workout': form => {
+      const f = formData(form);
+      update(s => s.fitness.workouts.push({ id: uid(), date: f.date, type: f.type, minutes: +f.minutes, kcal: +f.kcal || 0, source: 'manual' }));
+      toast('Antrenament adăugat');
+    },
+    'del-workout': el => update(s => { s.fitness.workouts = s.fitness.workouts.filter(w => w.id !== el.dataset.id); }),
+    'add-steps': form => {
+      const f = formData(form);
+      update(s => {
+        s.fitness.days[f.date] = { ...s.fitness.days[f.date], steps: +f.steps, source: 'manual' };
+        if (+f.goal) s.fitness.stepGoal = +f.goal;
+      });
+      toast('Salvat');
+    },
+  },
+};

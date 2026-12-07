@@ -1,0 +1,51 @@
+// Built-in quotes (classic, public-domain authors, translated to Romanian).
+export const QUOTES = [
+  ['Nu pentru că lucrurile sunt grele nu îndrăznim, ci pentru că nu îndrăznim devin grele.', 'Seneca'],
+  ['Norocul e ce se întâmplă când pregătirea întâlnește oportunitatea.', 'Seneca'],
+  ['Cât timp trăiești, învață cum să trăiești.', 'Seneca'],
+  ['Nu e puțin timpul pe care îl avem, ci mult cel pe care îl pierdem.', 'Seneca'],
+  ['Ai putere asupra minții tale, nu asupra întâmplărilor. Înțelege asta și vei găsi tărie.', 'Marcus Aurelius'],
+  ['Fericirea vieții tale depinde de calitatea gândurilor tale.', 'Marcus Aurelius'],
+  ['Ceea ce stă în calea acțiunii devine acțiune.', 'Marcus Aurelius'],
+  ['Nu mai pierde timp discutând cum ar trebui să fie un om bun. Fii unul.', 'Marcus Aurelius'],
+  ['Suntem ceea ce facem în mod repetat. Excelența nu e un act, ci un obicei.', 'Will Durant, despre Aristotel'],
+  ['Începutul este jumătate din întreg.', 'Aristotel'],
+  ['Cunoaște-te pe tine însuți.', 'Inscripția de la Delfi'],
+  ['O călătorie de o mie de mile începe cu un singur pas.', 'Lao Tzu'],
+  ['Natura nu se grăbește, și totuși totul se împlinește.', 'Lao Tzu'],
+  ['Nu contează cât de încet mergi, atâta timp cât nu te oprești.', 'Confucius'],
+  ['Mergi încrezător în direcția visurilor tale. Trăiește viața pe care ți-ai imaginat-o.', 'Henry David Thoreau'],
+  ['Ce se află în spatele nostru și ce se află în fața noastră sunt mărunțișuri pe lângă ce se află în noi.', 'Ralph Waldo Emerson'],
+  ['Fă în fiecare zi un lucru care te sperie.', 'Eleanor Roosevelt'],
+  ['Viitorul aparține celor care cred în frumusețea visurilor lor.', 'Eleanor Roosevelt'],
+  ['Nimic nu e de temut în viață, totul e de înțeles.', 'Marie Curie'],
+  ['Pare imposibil până când e gata.', 'Nelson Mandela'],
+  ['Fii schimbarea pe care vrei să o vezi în lume.', 'Mahatma Gandhi'],
+  ['Trăiește ca și cum ai muri mâine. Învață ca și cum ai trăi veșnic.', 'Mahatma Gandhi'],
+  ['Imaginația este mai importantă decât cunoașterea.', 'Albert Einstein'],
+  ['Viața e ca mersul pe bicicletă: ca să-ți păstrezi echilibrul, trebuie să mergi înainte.', 'Albert Einstein'],
+  ['Nu am eșuat. Am găsit doar 10.000 de moduri care nu funcționează.', 'Thomas Edison'],
+  ['Bine făcut e mai bun decât bine spus.', 'Benjamin Franklin'],
+  ['Investiția în cunoaștere plătește cea mai bună dobândă.', 'Benjamin Franklin'],
+  ['Cel mai bun moment să plantezi un copac a fost acum 20 de ani. Al doilea cel mai bun moment e acum.', 'Proverb'],
+  ['Picătura găurește piatra nu prin forță, ci prin cădere repetată.', 'Ovidiu'],
+  ['Fortuna îi ajută pe cei curajoși.', 'Terențiu'],
+  ['Ai răbdare. Totul e greu înainte să devină ușor.', 'Saadi'],
+  ['Ce cauți te caută și pe tine.', 'Rumi'],
+  ['Nu te mulțumi cu povești despre cum le-a mers altora. Desfășoară-ți propriul mit.', 'Rumi'],
+  ['Totul trece. Fii blând cu tine în timp ce trece.', 'Inspirat din Rumi'],
+  ['Omul sfințește locul.', 'Proverb românesc'],
+  ['Cine se scoală de dimineață, departe ajunge.', 'Proverb românesc'],
+  ['Încet-încet se face oțetul.', 'Proverb românesc'],
+  ['Pentru a fi de neînlocuit, trebuie să fii mereu diferită.', 'Coco Chanel'],
+  ['Simplitatea este cheia adevăratei eleganțe.', 'Coco Chanel'],
+  ['Nu poți folosi creativitatea până la capăt. Cu cât o folosești, cu atât ai mai multă.', 'Maya Angelou'],
+  ['Am învățat că oamenii vor uita ce ai spus, dar nu vor uita niciodată cum i-ai făcut să se simtă.', 'Maya Angelou'],
+  ['Să ai grijă de tine nu e egoism, e supraviețuire.', 'Audre Lorde'],
+];
+
+/** Same quote all day; "alt citat" moves the offset for today only. */
+export function quoteOfDay(dateStr, offset = 0) {
+  const n = dateStr.split('-').reduce((a, b) => a * 31 + Number(b), 7);
+  return QUOTES[(n + offset) % QUOTES.length];
+}

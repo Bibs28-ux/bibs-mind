@@ -1,0 +1,109 @@
+// All app data lives in one object, saved to localStorage on every change.
+// A later sync layer (online account) can replace load/save without touching the views.
+
+const KEY = 'aura.v1';
+const listeners = new Set();
+
+const defaults = () => ({
+  profile: { name: '' },
+  quoteOffset: { date: '', n: 0 },
+  moods: {},                       // { 'YYYY-MM-DD': 'joy' }
+  vision: {
+    boards: [
+      { year: 2027, retro: false },
+      { year: 2026, retro: true },
+    ],
+    cards: [],                     // { id, year, title, category, note, image, status, order }
+  },
+  tasks: [],                       // { id, scope: 'day'|'week', key: date or week id, text, done, createdAt }
+  pomodoro: {
+    settings: { work: 25, short: 5, long: 15, every: 4 },
+    mode: 'work', running: false, endAt: 0, remaining: 25 * 60, subject: '', count: 0,
+    log: [],                       // { date, minutes, subject }
+  },
+  sleep: [],                       // { id, date, bed, wake, hours, quality, source }
+  cycle: { periods: [], avgCycle: 28, avgPeriod: 5 },   // periods: { start, end }
+  fitness: { stepGoal: 8000, days: {}, workouts: [] },  // days: { date: { steps, kcal, source } }
+  grocery: [],                     // { id, text, cat, done }
+  recipes: [],                     // { id, name, category, difficulty, ingredients[], body, notionUrl, own }
+  recipesSeeded: 0,
+  chores: [],                      // { id, name, room, every (days), lastDone, prev, remind (days before), notionUrl }
+  choresSeeded: 0,
+  choresReviewed: false,           // the "Notion dates are old" prompt was answered
+  choreNotified: '',               // date of the last reminder, so it shows once a day
+  fin: {
+    seeded: 0,
+    notionUrl: '',                 // link to the person's own Notion tracker, if they have one
+    reviewed: false,               // the "imported from Notion, set things up" card was dismissed
+    startDay: 1,                   // the budget month starts on this day (e.g. payday)
+    planIncome: 0,                    // used until this month's income is logged
+    saveGoal: 0,                   // lei set aside each month
+    accounts: [],                  // { id, name, start, savings } — balance = start + what was logged
+    fixed: [],                     // monthly fixed costs { id, name, amount, cat }
+    incomes: [],                   // { id, date, name, amount, src, acc, notion }
+    expenses: [],                  // { id, date, name, amount, cat, acc, fixedId, notion }
+    transfers: [],                 // { id, date, from, to, amount, note }
+  },
+});
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return defaults();
+    return deepMerge(defaults(), JSON.parse(raw));
+  } catch {
+    return defaults();
+  }
+}
+
+function deepMerge(base, saved) {
+  for (const k of Object.keys(saved)) {
+    const b = base[k], s = saved[k];
+    base[k] = b && s && typeof b === 'object' && !Array.isArray(b) && typeof s === 'object' && !Array.isArray(s)
+      ? deepMerge(b, s) : s;
+  }
+  return base;
+}
+
+export const state = load();
+
+export function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Save failed', e);
+    window.dispatchEvent(new CustomEvent('aura:toast', { detail: 'Memoria e plină. Șterge câteva imagini din vision board.' }));
+  }
+  listeners.forEach(fn => fn());
+}
+
+/** Change state and re-render. */
+export function update(fn) {
+  fn(state);
+  save();
+}
+
+export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+export function exportData() { return JSON.stringify(state, null, 2); }
+
+export function importData(json) {
+  const parsed = JSON.parse(json);
+  const fresh = deepMerge(defaults(), parsed);
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, fresh);
+  save();
+}
+
+/** Swap in a whole state object (used by sync). */
+export function replaceState(obj) {
+  const fresh = deepMerge(defaults(), JSON.parse(JSON.stringify(obj)));
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, fresh);
+  save();
+}
+
+export function resetAll() {
+  localStorage.removeItem(KEY);
+  location.reload();
+}
