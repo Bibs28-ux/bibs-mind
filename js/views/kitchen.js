@@ -1,5 +1,6 @@
 import { state, update } from '../store.js';
-import { esc, uid, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
+import { esc, uid, openSheet, closeSheet, formData, toast, icon, readImage } from '../ui.js';
+import { imageUrl, putImage } from '../images.js';
 import { CATEGORY_RO, DIFFICULTY_RO } from '../data/lists.js';
 
 const CAT_EMOJI = { 'Mic dejun': '🥞', 'Cină': '🍲', 'Carne': '🍗', 'Paste': '🍝', 'Desert': '🍰', 'Băuturi': '🥤', 'Garnituri': '🥗', 'Gustări': '🥨', 'Altele': '🍽️' };
@@ -58,7 +59,9 @@ function addToGrocery(s, names) {
 }
 
 function recipeSheet(r) {
+  const photo = imageUrl(r.image);
   openSheet(`
+    ${photo ? `<div class="recipe-photo" style="background-image:url(${photo})"></div>` : ''}
     <div class="card-title">${esc(r.category)}${r.difficulty ? ` · ${esc(r.difficulty)}` : ''}</div>
     <h2 style="margin-top:6px">${esc(r.name)}</h2>
     ${r.ingredients.length ? `<div class="chips" style="flex-wrap:wrap;margin-bottom:12px">${r.ingredients.map(i => `<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
@@ -85,10 +88,17 @@ function recipeSheet(r) {
 
 function editRecipe(r) {
   const isNew = !r;
-  r = r || { name: '', category: 'Cină', difficulty: '', ingredients: [], body: '' };
+  r = r || { name: '', category: 'Cină', difficulty: '', ingredients: [], body: '', image: '' };
+  let picked = r.image || '';
+  const shown = imageUrl(picked);
   openSheet(`
     <h2>${isNew ? 'Rețetă nouă' : 'Editează rețeta'}</h2>
     <form data-submit="save-recipe">
+      <label class="img-pick ${shown ? '' : 'g1'}" style="${shown ? `background-image:url(${shown})` : ''}">
+        <span>${shown ? '' : 'Pune o poză'}</span>
+        <input type="file" accept="image/*" data-change="pick-recipe-image" aria-label="Poza rețetei">
+      </label>
+      <button type="button" class="btn soft small block" data-act="drop-recipe-image" style="margin-top:8px;${shown ? '' : 'display:none'}">Scoate poza</button>
       <label class="field"><span>Nume</span><input class="input" name="name" required maxlength="80" value="${esc(r.name)}"></label>
       <div class="grid-2">
         <label class="field"><span>Categorie</span><select class="select" name="category">${Object.values(CATEGORY_RO).filter((v, i, a) => a.indexOf(v) === i).map(c => `<option ${c === r.category ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
@@ -98,9 +108,33 @@ function editRecipe(r) {
       <label class="field"><span>Pași (poți folosi „1.” pentru pași și „-” pentru liste)</span><textarea class="textarea" name="body" style="min-height:180px">${esc(r.body)}</textarea></label>
       <button class="btn block">Salvează</button>
     </form>`, {
-    'save-recipe': form => {
+    'pick-recipe-image': async input => {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        picked = await readImage(file);
+        const lab = input.closest('.img-pick');
+        lab.classList.remove('g1');
+        lab.style.backgroundImage = `url(${picked})`;
+        lab.querySelector('span').textContent = '';
+        lab.parentElement.querySelector('[data-act=drop-recipe-image]').style.display = '';
+      } catch { toast('Nu am putut citi poza'); }
+    },
+    'drop-recipe-image': el => {
+      picked = '';
+      const lab = el.parentElement.querySelector('.img-pick');
+      lab.classList.add('g1');
+      lab.style.backgroundImage = '';
+      lab.querySelector('span').textContent = 'Pune o poză';
+      el.style.display = 'none';
+    },
+    'save-recipe': async form => {
       const f = formData(form);
-      const data = { name: f.name.trim(), category: f.category, difficulty: f.difficulty, ingredients: f.ingredients.split(',').map(x => x.trim()).filter(Boolean), body: f.body };
+      let image = picked;
+      if (image && image.startsWith('data:')) {
+        try { image = await putImage(image); } catch { toast('Nu am putut salva poza'); return; }
+      }
+      const data = { image, name: f.name.trim(), category: f.category, difficulty: f.difficulty, ingredients: f.ingredients.split(',').map(x => x.trim()).filter(Boolean), body: f.body };
       update(s => {
         if (isNew) s.recipes.push({ id: uid(), own: true, notionUrl: '', ...data });
         else Object.assign(s.recipes.find(x => x.id === r.id), data);
@@ -129,7 +163,7 @@ function recipesView() {
     <div class="rgrid">
       ${list.map((r, i) => `
         <button class="rcard" data-act="open-recipe" data-id="${r.id}">
-          <span class="blobimg ${CAT_BG[i % 5]}">${CAT_EMOJI[r.category] || '🍽️'}</span>
+          ${imageUrl(r.image) ? `<span class="blobimg photo" style="background-image:url(${imageUrl(r.image)})"></span>` : `<span class="blobimg ${CAT_BG[i % 5]}">${CAT_EMOJI[r.category] || '🍽️'}</span>`}
           <b>${esc(r.name)}</b>
           <span class="meta">${esc(r.category)}${r.difficulty ? ` · ${esc(r.difficulty)}` : ''}</span>
         </button>`).join('') || '<p class="empty">Nicio rețetă găsită.</p>'}
