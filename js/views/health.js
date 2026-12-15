@@ -1,5 +1,6 @@
 import { state, update } from '../store.js';
-import { esc, uid, today, addDays, daysBetween, parseISO, iso, shortDate, MONTHS, DAYS_SHORT, cap, formData, openSheet, closeSheet, toast, icon } from '../ui.js';
+import { esc, uid, today, addDays, daysBetween, parseISO, iso, shortDate, longDate, MONTHS, DAYS_SHORT, cap, formData, openSheet, closeSheet, toast, icon } from '../ui.js';
+import { mountWheel } from '../wheel.js';
 import { MOODS, moodOf, moodsOn, setMoods, moodCard, moodSheet, moodGradient, moodFromText, isMoodSymptom } from '../moods.js';
 
 /* =========================================================
@@ -159,6 +160,10 @@ function sleepView() {
    Cycle
    ========================================================= */
 let calMonth = today().slice(0, 7);
+let calOpen = false;
+let wheelDay = null;   // the day in front on the cycle wheel; null = today, so it moves on by itself
+// Every visit starts on today, with the calendar tucked away.
+window.addEventListener('hashchange', () => { wheelDay = null; calOpen = false; });
 
 const FLOW = ['Nenotat', 'Pete', 'Puțin', 'Mediu', 'Mult'];   // index = level saved on the day
 const SYMPTOMS = ['Crampe', 'Dureri de spate', 'Dureri de cap', 'Sâni sensibili', 'Balonare', 'Greață', 'Acnee', 'Pofte', 'Insomnie'];
@@ -224,15 +229,10 @@ function daySheet(d) {
   });
 }
 
-function cycleView() {
-  const info = cycleInfo();
+/** What each day is in the cycle, for the wheel and the calendar. */
+function cycleMarks() {
+  const t = today(), info = cycleInfo();
   const { cycle, period, ps } = averages();
-  const [y, m] = calMonth.split('-').map(Number);
-  const first = new Date(y, m - 1, 1);
-  const lead = (first.getDay() + 6) % 7;
-  const count = new Date(y, m, 0).getDate();
-  const t = today();
-
   const actual = periodDays();
   const predicted = new Set(), fertile = new Set(), ovu = new Set();
   if (info) {
@@ -244,12 +244,82 @@ function cycleView() {
       for (let i = -5; i <= 1; i++) fertile.add(addDays(o, i));
     }
   }
+  const kind = d => actual.has(d) ? 'period' : predicted.has(d) && d > t ? 'predicted' : ovu.has(d) ? 'ovu' : fertile.has(d) ? 'fertile' : '';
+
+  /** Day number and a word for where that is in the cycle. */
+  const describe = d => {
+    const start = ps.filter(p => p.start <= d).pop()?.start;
+    if (!start) return { title: shortDate(d), label: ps.length ? 'Înainte de prima perioadă notată' : 'Nicio perioadă notată' };
+    // The next start still ahead; when the period is late, days keep counting up until it is noted.
+    const next = info.next > t ? info.next : addDays(info.next, cycle);
+    const n = d >= next ? daysBetween(next, d) % cycle + 1 : daysBetween(start, d) + 1;
+    const label = { period: 'Menstruație', predicted: 'Menstruație estimată', ovu: 'Ovulație estimată', fertile: 'Zile fertile, estimat' }[kind(d)]
+      || (start !== info.last.start ? `Ciclul din ${shortDate(start)}`
+        : d >= info.next && d < next ? 'Întârziere'
+        : [...ovu].some(o => o > d && daysBetween(d, o) < cycle - 14) ? 'Înainte de ovulație' : 'După ovulație');
+    return { title: `Ziua ${n}`, label };
+  };
+  return { actual, kind, describe };
+}
+
+/** Texts on the wheel for one day. */
+function wheelTexts(d, marks) {
+  const t = today(), { title, label } = marks.describe(d), notes = dayNotes(d, marks.actual.has(d));
+  return {
+    date: d === t ? `Azi, ${longDate(d).toLowerCase()}` : longDate(d),
+    title, label,
+    notes: d > t ? '<p>Zi viitoare. Estimarea se schimbă pe măsură ce notezi.</p>'
+      : notes.length ? `<div class="chips">${notes.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>`
+      : `<p>${marks.actual.has(d) ? 'Notează cât de mult curge, ce simptome ai și cum te simți.' : 'Notează ce simptome ai și cum te simți.'}</p>`,
+    action: d > t ? '<button class="btn block" data-act="wheel-today">Înapoi la azi</button>'
+      : `<button class="btn block" data-act="cycle-day" data-d="${d}">${notes.length ? 'Modifică' : 'Notează ziua'}</button>`,
+  };
+}
+
+function startWheel(root) {
+  const marks = cycleMarks(), t = today();
+  const el = root.querySelector('.wheel');
+  const first = averages().ps[0]?.start;
+  mountWheel(el, {
+    at: daysBetween(t, wheelDay || t),
+    min: Math.min(-90, first ? daysBetween(t, first) - 7 : 0), max: 90,
+    bead: n => {
+      const d = addDays(t, n), bleeding = marks.actual.has(d), flow = state.cycle.days[d]?.flow;
+      return {
+        text: +d.slice(8),
+        cls: [marks.kind(d), bleeding && flow ? 'f' + flow : '', symptomsOn(d).length ? 'noted' : '', n === 0 ? 'today' : ''].filter(Boolean),
+        label: `${shortDate(d)}, ${marks.describe(d).label}`,
+      };
+    },
+    onDay: n => {
+      const d = addDays(t, n), x = wheelTexts(d, marks);
+      wheelDay = n ? d : null;
+      el.querySelector('.w-date').textContent = x.date;
+      el.querySelector('.w-title').textContent = x.title;
+      el.querySelector('.w-label').textContent = x.label;
+      el.querySelector('.w-notes').innerHTML = x.notes;
+      el.querySelector('.w-action').innerHTML = x.action;
+      el.querySelector('.w-today').hidden = !n;
+      el.querySelector('.w-top span').style.visibility = n ? 'hidden' : '';   // counted from today
+    },
+  });
+}
+
+function cycleView() {
+  const info = cycleInfo();
+  const { cycle, period, ps } = averages();
+  const [y, m] = calMonth.split('-').map(Number);
+  const first = new Date(y, m - 1, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const count = new Date(y, m, 0).getDate();
+  const t = today();
+  const { actual, kind } = cycleMarks();
 
   const cells = [];
   for (let i = 0; i < lead; i++) cells.push('<span></span>');
   for (let dd = 1; dd <= count; dd++) {
     const d = iso(new Date(y, m - 1, dd));
-    const cls = actual.has(d) ? 'period' : predicted.has(d) && d > t ? 'predicted' : ovu.has(d) ? 'ovu' : fertile.has(d) ? 'fertile' : '';
+    const cls = kind(d);
     if (d > t) { cells.push(`<span class="d ${cls}">${dd}</span>`); continue; }
     const n = state.cycle.days[d] || {}, notes = dayNotes(d, actual.has(d));
     cells.push(`<button class="d ${cls} ${actual.has(d) && n.flow ? 'f' + n.flow : ''} ${symptomsOn(d).length ? 'noted' : ''} ${d === t ? 'today' : ''}" data-act="cycle-day" data-d="${d}" aria-label="${esc([shortDate(d), actual.has(d) ? 'menstruație' : '', ...notes].filter(Boolean).join(', '))}">${dd}</button>`);
@@ -257,37 +327,26 @@ function cycleView() {
 
   let headline = 'Începe prin a nota prima zi a ultimei menstruații.';
   if (info) {
-    headline = info.inPeriod ? `Ziua ${info.day} · menstruație`
+    headline = info.inPeriod ? 'Ești la menstruație'
       : info.daysToNext > 0 ? `Următoarea menstruație în ~${info.daysToNext} ${info.daysToNext === 1 ? 'zi' : 'zile'}`
       : info.daysToNext === 0 ? 'Menstruația e estimată azi' : `Întârziere de ${-info.daysToNext} ${info.daysToNext === -1 ? 'zi' : 'zile'}`;
   }
 
-  const todayNotes = dayNotes(t, actual.has(t));
-
   return `
-    <section class="glass card" style="position:relative;overflow:hidden">
-      <div class="card-title">${info ? `Ziua ${info.day} din ciclu` : 'Ciclu'}</div>
-      <div style="font-family:var(--serif);font-size:26px;margin:8px 0 14px">${headline}</div>
-      ${info?.open
-        ? `<button class="btn accent" data-act="period-end">S-a terminat azi</button>`
-        : `<button class="btn accent" data-act="period-start">A început azi</button>`}
-      <button class="btn soft" data-act="period-past">Adaugă o perioadă trecută</button>
+    <section class="wheel">
+      <div class="w-ring" aria-hidden="true"></div>
+      <div class="w-disc" aria-hidden="true"></div>
+      <button class="btn small w-today" data-act="wheel-today" hidden>Azi</button>
+      <button class="icon-btn w-cal ${calOpen ? 'on' : ''}" data-act="cal-toggle" aria-expanded="${calOpen}" aria-label="${calOpen ? 'Ascunde calendarul' : 'Arată calendarul'}">${icon.calendar}</button>
+      <div class="w-top"><b class="w-date"></b><span>${headline}</span></div>
+      <div class="w-beads"></div>
+      <div class="w-mid"><b class="w-title"></b><span class="w-label"></span></div>
+      <div class="w-notes"></div>
+      <div class="w-action"></div>
     </section>
 
-    <section class="glass card stack" style="margin-top:14px">
-      <div class="card-title">Cum e azi</div>
-      ${todayNotes.length ? `<div class="chips" style="flex-wrap:wrap">${todayNotes.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>`
-        : `<p class="small muted">${actual.has(t) ? 'Notează cât de mult curge, ce simptome ai și cum te simți.' : 'Notează ce simptome ai și cum te simți.'}</p>`}
-      <button class="btn soft block" data-act="cycle-day" data-d="${t}">${todayNotes.length ? 'Modifică' : 'Notează ziua'}</button>
-    </section>
-
-    <div class="stats" style="margin-top:14px">
-      <div class="glass"><b>${cycle} zile</b><span>ciclu mediu</span></div>
-      <div class="glass"><b>${period} zile</b><span>menstruație medie</span></div>
-      <div class="glass"><b>${info ? shortDate(info.next) : '—'}</b><span>următoarea, estimat</span></div>
-    </div>
-
-    <section class="glass card" style="margin-top:14px">
+    ${calOpen ? `
+    <section class="glass card" id="cycle-cal" style="margin-top:14px">
       <div class="row" style="margin-bottom:12px">
         <button class="icon-btn" data-act="cal-shift" data-n="-1" aria-label="Luna trecută">${icon.left}</button>
         <b class="spacer" style="text-align:center;font-weight:500;font-size:18px">${cap(MONTHS[m - 1])} ${y}</b>
@@ -297,7 +356,20 @@ function cycleView() {
       <div class="legend"><span><i style="background:#f48fb1"></i>Menstruație</span><span><i style="border:1.5px dashed #f48fb1"></i>Estimată</span><span><i style="background:rgba(200,180,242,.8)"></i>Fertilă</span><span><i style="background:#a98cf0"></i>Ovulație</span><span><i class="sdot"></i>Simptome</span></div>
       <div class="legend"><span>Flux:</span>${[1, 2, 3, 4].map(i => `<span><i class="f${i}"></i>${FLOW[i]}</span>`).join('')}</div>
       <p class="small muted" style="margin-top:10px">Atinge o zi ca să notezi simptomele și fluxul.</p>
+    </section>` : ''}
+
+    <section class="row period-row">
+      ${info?.open
+        ? `<button class="btn accent" data-act="period-end">S-a terminat azi</button>`
+        : `<button class="btn accent" data-act="period-start">A început azi</button>`}
+      <button class="btn soft" data-act="period-past">Perioadă trecută</button>
     </section>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="glass"><b>${cycle} zile</b><span>ciclu mediu</span></div>
+      <div class="glass"><b>${period} zile</b><span>menstruație medie</span></div>
+      <div class="glass"><b>${info ? shortDate(info.next) : '—'}</b><span>următoarea, estimat</span></div>
+    </div>
 
     ${ps.length ? `<div class="group-label">Istoric</div><div class="list">${[...ps].reverse().slice(0, 8).map(p => `
       <div class="item"><span class="txt">${shortDate(p.start)} – ${p.end ? shortDate(p.end) : 'în curs'}<div class="meta">${p.end ? daysBetween(p.start, p.end) + 1 + ' zile' : ''}</div></span>
@@ -453,6 +525,8 @@ export default {
       ${tab === 'cycle' ? cycleView() : tab === 'moods' ? moodView() : tab === 'fitness' ? fitnessView() : sleepView()}`;
   },
 
+  after(root, sub) { if (sub === 'cycle') startWheel(root); },
+
   actions: {
     'health-connect': () => healthSheet(),
 
@@ -492,7 +566,18 @@ export default {
     }),
     'del-period': el => { if (confirm('Ștergi această perioadă?')) update(s => { s.cycle.periods = s.cycle.periods.filter(p => p.start !== el.dataset.start); }); },
     'mood-open': el => moodSheet(el.dataset.d),
-    'cycle-day': el => daySheet(el.dataset.d),
+    'cycle-day': el => {
+      const d = el.dataset.d;
+      // Picked in the calendar: bring the wheel to that day too.
+      if (d !== (wheelDay || today())) { wheelDay = d === today() ? null : d; startWheel(document.getElementById('view')); }
+      daySheet(d);
+    },
+    'wheel-today': el => el.closest('.wheel').dispatchEvent(new CustomEvent('wheel-go', { detail: 0 })),
+    'cal-toggle': () => {
+      calOpen = !calOpen;
+      calMonth = (wheelDay || today()).slice(0, 7);
+      update(() => {});
+    },
     'cal-shift': el => {
       const [y, m] = calMonth.split('-').map(Number);
       const d = new Date(y, m - 1 + +el.dataset.n, 1);

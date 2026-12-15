@@ -124,6 +124,9 @@ subscribe(render);
 window.addEventListener('aura:render', () => render());
 window.addEventListener('hashchange', render);
 setInterval(pomo.tick, 1000);
+// Left open past midnight: show the new day.
+let shownDay = today();
+setInterval(() => { if (shownDay !== today()) { shownDay = today(); render(); } }, 60_000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); choreReminder(); } });
 render();
 setTimeout(choreReminder, 1200);

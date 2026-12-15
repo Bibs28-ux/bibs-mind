@@ -274,6 +274,44 @@ button.d { width: 100%; padding: 0; border: 0; background: none; color: inherit;
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 12px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 
+/* ---------- Cycle wheel ---------- */
+/* --rim: middle of the band the days sit on. The band is 60px wide. */
+.wheel { --rim: clamp(180px, 49vw, 330px); position: relative; overflow: hidden; border-radius: var(--r-xl); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: center; color: #fff; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+  background: radial-gradient(circle at 88% 4%, #e27bd0, transparent 55%), linear-gradient(180deg, #9a6fd8 0, #bd68c8 150px, #e0608f 290px, #f08c98 350px, #fff8f7 460px); }
+.w-ring, .w-disc { position: absolute; left: 50%; border-radius: 50%; pointer-events: none; }
+.w-ring { width: calc(var(--rim) * 2 + 60px); height: calc(var(--rim) * 2 + 60px); top: 110px; margin-left: calc(var(--rim) * -1 - 30px); background: linear-gradient(180deg, rgba(255,255,255,.3) 0, rgba(255,255,255,0) 230px); }
+.w-disc { width: calc(var(--rim) * 2 - 60px); height: calc(var(--rim) * 2 - 60px); top: 170px; margin-left: calc(var(--rim) * -1 + 30px); background: linear-gradient(180deg, #d9507f 0, #e2607f 90px, rgba(240,140,152,0) 210px); }
+.w-top { position: relative; height: 110px; padding: 24px 66px 0; display: grid; align-content: start; gap: 4px; }
+.w-top b { font-size: 18px; font-weight: 500; line-height: 1.25; }
+.w-top span { font-size: 13px; }
+.w-cal, .w-today { position: absolute; top: 14px; z-index: 2; background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.4); box-shadow: none; color: #fff; }
+.w-cal { right: 14px; width: 40px; height: 40px; }
+.w-cal.on { background: #fff; color: var(--ink); }
+.w-today { left: 14px; height: 40px; }
+.w-today[hidden] { display: none; }
+.w-beads { position: absolute; left: 50%; top: 140px; }
+.bead { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: #fff; background: rgba(255,255,255,.24); will-change: transform; touch-action: pan-y; }
+.bead.fertile { background: #e3d5fb; color: #4b2f86; }
+.bead.ovu { background: #7d55d6; }
+.bead.predicted { background: rgba(255,255,255,.12); border: 1.5px dashed #fff; }
+.bead.period { background: #c22a62; }
+.bead.f1 { background: #fbd9e4; color: #7a2445; }
+.bead.f2 { background: #f7b1c9; color: #5f1a35; }
+.bead.f3 { background: #d94f80; color: #fff; }
+.bead.f4 { background: #8f1843; color: #fff; }
+.bead.today { box-shadow: 0 0 0 2px #fff; }
+.bead.on { background: #fff; color: var(--ink); border: 0; font-weight: 600; box-shadow: 0 0 24px 6px rgba(255,255,255,.55); z-index: 1; }
+.bead.noted::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.bead:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.w-mid { position: relative; height: 190px; padding: 106px 40px 0; display: grid; align-content: start; justify-items: center; gap: 6px; pointer-events: none; }
+.w-title { font-size: 46px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.w-label { font-size: 15px; font-weight: 600; }
+.w-notes { position: relative; min-height: 120px; padding: 64px 22px 14px; display: grid; place-items: center; color: var(--ink-2); font-size: 15px; }
+.w-notes .chips { flex-wrap: wrap; justify-content: center; }
+.w-action { position: relative; padding: 0 18px 18px; }
+.period-row { margin-top: 14px; }
+.period-row .btn { flex: 1; padding: 0 12px; white-space: nowrap; }
+
 /* ---------- Recipes ---------- */
 .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
 .rcard { text-align: left; padding: 14px; border-radius: var(--r-lg); background: rgba(255,255,255,.66); border: 1px solid var(--line); display: grid; gap: 10px; align-content: start; }
