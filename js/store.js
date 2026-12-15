@@ -27,6 +27,7 @@ const defaults = () => ({
     days: {},                      // { date: { flow: 0–4, symptoms: ['Crampe'] } }
     avgCycle: 28, avgPeriod: 5,
   },
+  lenses: { every: 30, changes: [], notified: '' },     // changes: { id: date, date }, the day a new pair was started
   fitness: { stepGoal: 8000, days: {}, workouts: [] },  // days: { date: { steps, kcal, source } }
   grocery: [],                     // { id, text, cat, done }
   recipes: [],                     // { id, name, category, difficulty, ingredients[], body, notionUrl, own }

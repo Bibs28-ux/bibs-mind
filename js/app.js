@@ -2,6 +2,7 @@ import { state, subscribe, update, exportData, importData, resetAll } from './st
 import { openSheet, closeSheet, getSheetActions, formData, toast, esc, today } from './ui.js';
 import * as pomo from './pomodoro.js';
 import { choreReminder } from './views/chores.js';
+import { lensReminder } from './views/lenses.js';
 import home from './views/home.js';
 import vision from './views/vision.js';
 import tasks from './views/tasks.js';
@@ -116,6 +117,11 @@ function openSettings() {
   });
 }
 
+// One message at a time: the toast has room for a single one.
+async function remind() {
+  if (await lensReminder()) setTimeout(choreReminder, 4000); else choreReminder();
+}
+
 /* ---------- Start ---------- */
 seedFinance(state, update);
 sync.startSync();
@@ -127,9 +133,9 @@ setInterval(pomo.tick, 1000);
 // Left open past midnight: show the new day.
 let shownDay = today();
 setInterval(() => { if (shownDay !== today()) { shownDay = today(); render(); } }, 60_000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); choreReminder(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); remind(); } });
 render();
-setTimeout(choreReminder, 1200);
+setTimeout(remind, 1200);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // A home-screen app on iPhone stays open for days, so look for a new version each time it comes back

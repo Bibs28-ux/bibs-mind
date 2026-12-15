@@ -5,6 +5,7 @@ import { quoteOfDay } from '../data/quotes.js';
 import { cycleInfo, lastSleep } from './health.js';
 import * as pomo from '../pomodoro.js';
 import { dueNow, upcoming } from './chores.js';
+import { lensCard } from './lenses.js';
 import { plan, lei } from './money.js';
 import { moodCard, moodSheet } from '../moods.js';
 
@@ -104,6 +105,7 @@ export default {
 
         ${moodCard(d)}
 
+        ${lensCard()}
         ${moneyCard()}
         ${choresCard()}
 

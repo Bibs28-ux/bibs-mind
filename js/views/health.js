@@ -1,5 +1,6 @@
 import { state, update } from '../store.js';
 import { esc, uid, today, addDays, daysBetween, parseISO, iso, shortDate, longDate, MONTHS, DAYS_SHORT, cap, formData, openSheet, closeSheet, toast, icon } from '../ui.js';
+import * as lenses from './lenses.js';
 import { mountWheel } from '../wheel.js';
 import { MOODS, moodOf, moodsOn, setMoods, moodCard, moodSheet, moodGradient, moodFromText, isMoodSymptom } from '../moods.js';
 
@@ -510,24 +511,26 @@ function fitnessView() {
    ========================================================= */
 export default {
   render(sub) {
-    const tab = ['sleep', 'cycle', 'moods', 'fitness'].includes(sub) ? sub : 'sleep';
+    const tab = ['sleep', 'cycle', 'moods', 'lenses', 'fitness'].includes(sub) ? sub : 'sleep';
     return `
       <header class="topbar">
         <div><h1 class="page-title">Sănătate</h1></div>
         <button class="btn small soft" data-act="health-connect">${icon.heart.replace('<svg', '<svg width="16" height="16" fill="none" stroke="#e8577e" stroke-width="2"')} Apple Health</button>
       </header>
-      <nav class="segmented">
+      <nav class="segmented five">
         <a href="#/health/sleep" class="${tab === 'sleep' ? 'on' : ''}">Somn</a>
         <a href="#/health/cycle" class="${tab === 'cycle' ? 'on' : ''}">Ciclu</a>
         <a href="#/health/moods" class="${tab === 'moods' ? 'on' : ''}">Stări</a>
+        <a href="#/health/lenses" class="${tab === 'lenses' ? 'on' : ''}">Lentile</a>
         <a href="#/health/fitness" class="${tab === 'fitness' ? 'on' : ''}">Fitness</a>
       </nav>
-      ${tab === 'cycle' ? cycleView() : tab === 'moods' ? moodView() : tab === 'fitness' ? fitnessView() : sleepView()}`;
+      ${tab === 'cycle' ? cycleView() : tab === 'moods' ? moodView() : tab === 'lenses' ? lenses.render() : tab === 'fitness' ? fitnessView() : sleepView()}`;
   },
 
   after(root, sub) { if (sub === 'cycle') startWheel(root); },
 
   actions: {
+    ...lenses.actions,
     'health-connect': () => healthSheet(),
 
     'add-sleep': form => {

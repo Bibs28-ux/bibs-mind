@@ -2,6 +2,8 @@
 import { state, update } from '../store.js';
 import { esc, uid, today, addDays, daysBetween, shortDate, toast, openSheet, closeSheet, formData } from '../ui.js';
 import { ROOMS } from '../data/lists.js';
+import { icsText, icsDate, icsStamp, openIcsFile } from '../ics.js';
+import { lensDue } from './lenses.js';
 
 const REPEAT = [
   [1, 'Zilnic'], [3, 'La 3 zile'], [7, 'Săptămânal'], [14, 'La 2 săptămâni'], [30, 'Lunar'],
@@ -114,15 +116,12 @@ export function render() {
 }
 
 /* ---------- Calendar export (.ics), so iOS reminds even when the app is closed ---------- */
-const icsText = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
-const icsDate = s => s.replace(/-/g, '');
 function icsEvent(c) {
   const n = daysLeft(c);
   const start = n === null || n < 0 ? today() : addDays(c.lastDone, c.every);
   const before = c.remind ?? 1;
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   return [
-    'BEGIN:VEVENT', `UID:${c.id}@aura`, `DTSTAMP:${stamp}`,
+    'BEGIN:VEVENT', `UID:${c.id}@aura`, `DTSTAMP:${icsStamp()}`,
     `DTSTART;VALUE=DATE:${icsDate(start)}`, `DTEND;VALUE=DATE:${icsDate(addDays(start, 1))}`,
     `RRULE:FREQ=DAILY;INTERVAL=${c.every}`, `SUMMARY:${icsText(c.name)}`, `DESCRIPTION:${icsText(`${c.room} · ${repeatLabel(c.every)} · din Bib's mind`)}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(c.name)}`,
@@ -130,13 +129,7 @@ function icsEvent(c) {
     'END:VEVENT',
   ].join('\r\n');
 }
-function openIcs(chores) {
-  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bibs mind//Casa//RO', 'CALSCALE:GREGORIAN', ...chores.map(icsEvent), 'END:VCALENDAR'].join('\r\n');
-  // On iPhone, opening a calendar file shows "Add to Calendar"; on a computer it downloads.
-  const a = Object.assign(document.createElement('a'), { href: 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body), download: 'aura-casa.ics' });
-  if (/iPhone|iPad/.test(navigator.userAgent)) a.removeAttribute('download');
-  a.click();
-}
+const openIcs = chores => openIcsFile(chores.map(icsEvent), 'aura-casa.ics');
 
 /* ---------- Add / edit ---------- */
 function editChore(c) {
@@ -215,7 +208,7 @@ export const actions = {
 
 /* ---------- Reminder when the app opens (once a day) and the icon badge ---------- */
 export async function choreReminder() {
-  const now = dueNow().length;
+  const now = dueNow().length + (lensDue() ? 1 : 0);
   try { if (navigator.setAppBadge) now ? navigator.setAppBadge(now) : navigator.clearAppBadge(); } catch {}
 
   const list = upcoming();

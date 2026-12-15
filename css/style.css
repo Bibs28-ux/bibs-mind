@@ -312,6 +312,12 @@ button.d { width: 100%; padding: 0; border: 0; background: none; color: inherit;
 .period-row { margin-top: 14px; }
 .period-row .btn { flex: 1; padding: 0 12px; white-space: nowrap; }
 
+.lens { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.lens .time { font-size: 72px; line-height: 1.05; }
+.lens-due { font-size: 17px; margin: 4px 0 6px; }
+.lens-due b { font-weight: 600; }
+.segmented.five a { padding: 10px 0; font-size: 14.5px; }
+
 /* ---------- Recipes ---------- */
 .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
 .rcard { text-align: left; padding: 14px; border-radius: var(--r-lg); background: rgba(255,255,255,.66); border: 1px solid var(--line); display: grid; gap: 10px; align-content: start; }
