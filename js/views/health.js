@@ -159,6 +159,63 @@ function sleepView() {
    ========================================================= */
 let calMonth = today().slice(0, 7);
 
+const FLOW = ['Nenotat', 'Pete', 'Puțin', 'Mediu', 'Mult'];   // index = level saved on the day
+const SYMPTOMS = ['Crampe', 'Dureri de spate', 'Dureri de cap', 'Sâni sensibili', 'Balonare', 'Oboseală', 'Greață', 'Acnee', 'Pofte', 'Iritabilitate', 'Tristețe', 'Anxietate', 'Insomnie'];
+
+/** Every day that counts as menstruation; a period without a last day runs to today or the usual length. */
+function periodDays() {
+  const { period, ps } = averages();
+  const info = cycleInfo();
+  const out = new Set();
+  ps.forEach(p => {
+    const end = p.end || (p === ps[ps.length - 1] && info?.open ? today() : addDays(p.start, period - 1));
+    for (let d = p.start; d <= end; d = addDays(d, 1)) out.add(d);
+  });
+  return out;
+}
+
+/** What was noted on a day, in words. Flow only counts on menstruation days. */
+function dayNotes(d, bleeding) {
+  const n = state.cycle.days[d] || {};
+  return [bleeding && n.flow ? `Flux: ${FLOW[n.flow].toLowerCase()}` : '', ...(n.symptoms || [])].filter(Boolean);
+}
+
+function daySheet(d) {
+  const bleeding = periodDays().has(d);
+  const n = state.cycle.days[d] || {};
+  const mine = n.symptoms || [];
+  // Symptoms she typed herself on any day are offered again.
+  const all = [...new Set([...SYMPTOMS, ...Object.values(state.cycle.days).flatMap(x => x.symptoms || [])])];
+  openSheet(`
+    <h2>${d === today() ? 'Azi' : shortDate(d)}</h2>
+    <form data-submit="save-day" class="stack">
+      ${bleeding ? `
+      <div class="field"><span>Cât de mult curge</span><div class="chips" style="flex-wrap:wrap">
+        ${FLOW.map((l, i) => `<label class="chip pick"><input type="radio" name="flow" value="${i}" ${i === (n.flow || 0) ? 'checked' : ''} hidden>${i ? `<i class="fdot f${i}"></i>` : ''}${l}</label>`).join('')}
+      </div></div>` : ''}
+      <div class="field"><span>Simptome</span><div class="chips" style="flex-wrap:wrap">
+        ${all.map(x => `<label class="chip pick"><input type="checkbox" name="sym" value="${esc(x)}" ${mine.includes(x) ? 'checked' : ''} hidden>${esc(x)}</label>`).join('')}
+      </div></div>
+      <label class="field"><span>Alt simptom</span><input class="input" name="other" maxlength="40" placeholder="opțional"></label>
+      ${bleeding ? '' : '<p class="small muted">Fluxul se notează în zilele de menstruație. Dacă ziua asta e una, adaugă întâi perioada din pagina Ciclu.</p>'}
+      <button class="btn block">Salvează</button>
+    </form>`, {
+    'save-day': form => {
+      const fd = new FormData(form);
+      const other = (fd.get('other') || '').trim();
+      const known = all.find(x => x.toLowerCase() === other.toLowerCase());
+      const symptoms = [...new Set([...fd.getAll('sym'), ...(other ? [known || cap(other)] : [])])];
+      const flow = bleeding ? +fd.get('flow') || 0 : n.flow || 0;
+      update(s => {
+        if (flow || symptoms.length) s.cycle.days[d] = { flow, symptoms };
+        else delete s.cycle.days[d];
+      });
+      closeSheet();
+      toast('Salvat');
+    },
+  });
+}
+
 function cycleView() {
   const info = cycleInfo();
   const { cycle, period, ps } = averages();
@@ -168,11 +225,7 @@ function cycleView() {
   const count = new Date(y, m, 0).getDate();
   const t = today();
 
-  const actual = new Set();
-  ps.forEach(p => {
-    const end = p.end || (p === ps[ps.length - 1] && info?.open ? t : addDays(p.start, period - 1));
-    for (let d = p.start; d <= end; d = addDays(d, 1)) actual.add(d);
-  });
+  const actual = periodDays();
   const predicted = new Set(), fertile = new Set(), ovu = new Set();
   if (info) {
     for (let k = 0; k < 4; k++) {
@@ -189,7 +242,9 @@ function cycleView() {
   for (let dd = 1; dd <= count; dd++) {
     const d = iso(new Date(y, m - 1, dd));
     const cls = actual.has(d) ? 'period' : predicted.has(d) && d > t ? 'predicted' : ovu.has(d) ? 'ovu' : fertile.has(d) ? 'fertile' : '';
-    cells.push(`<span class="d ${cls} ${d === t ? 'today' : ''}">${dd}</span>`);
+    if (d > t) { cells.push(`<span class="d ${cls}">${dd}</span>`); continue; }
+    const n = state.cycle.days[d] || {}, notes = dayNotes(d, actual.has(d));
+    cells.push(`<button class="d ${cls} ${actual.has(d) && n.flow ? 'f' + n.flow : ''} ${n.symptoms?.length ? 'noted' : ''} ${d === t ? 'today' : ''}" data-act="cycle-day" data-d="${d}" aria-label="${esc([shortDate(d), actual.has(d) ? 'menstruație' : '', ...notes].filter(Boolean).join(', '))}">${dd}</button>`);
   }
 
   let headline = 'Începe prin a nota prima zi a ultimei menstruații.';
@@ -199,6 +254,8 @@ function cycleView() {
       : info.daysToNext === 0 ? 'Menstruația e estimată azi' : `Întârziere de ${-info.daysToNext} ${info.daysToNext === -1 ? 'zi' : 'zile'}`;
   }
 
+  const todayNotes = dayNotes(t, actual.has(t));
+
   return `
     <section class="glass card" style="position:relative;overflow:hidden">
       <div class="card-title">${info ? `Ziua ${info.day} din ciclu` : 'Ciclu'}</div>
@@ -207,6 +264,13 @@ function cycleView() {
         ? `<button class="btn accent" data-act="period-end">S-a terminat azi</button>`
         : `<button class="btn accent" data-act="period-start">A început azi</button>`}
       <button class="btn soft" data-act="period-past">Adaugă o perioadă trecută</button>
+    </section>
+
+    <section class="glass card stack" style="margin-top:14px">
+      <div class="card-title">Cum e azi</div>
+      ${todayNotes.length ? `<div class="chips" style="flex-wrap:wrap">${todayNotes.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>`
+        : `<p class="small muted">${actual.has(t) ? 'Notează cât de mult curge și ce simptome ai.' : 'Notează ce simptome ai.'}</p>`}
+      <button class="btn soft block" data-act="cycle-day" data-d="${t}">${todayNotes.length ? 'Modifică' : 'Notează ziua'}</button>
     </section>
 
     <div class="stats" style="margin-top:14px">
@@ -222,7 +286,9 @@ function cycleView() {
         <button class="icon-btn" data-act="cal-shift" data-n="1" aria-label="Luna viitoare">${icon.right}</button>
       </div>
       <div class="cal">${DAYS_SHORT.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
-      <div class="legend"><span><i style="background:#f48fb1"></i>Menstruație</span><span><i style="border:1.5px dashed #f48fb1"></i>Estimată</span><span><i style="background:rgba(200,180,242,.8)"></i>Fertilă</span><span><i style="background:#a98cf0"></i>Ovulație</span></div>
+      <div class="legend"><span><i style="background:#f48fb1"></i>Menstruație</span><span><i style="border:1.5px dashed #f48fb1"></i>Estimată</span><span><i style="background:rgba(200,180,242,.8)"></i>Fertilă</span><span><i style="background:#a98cf0"></i>Ovulație</span><span><i class="sdot"></i>Simptome</span></div>
+      <div class="legend"><span>Flux:</span>${[1, 2, 3, 4].map(i => `<span><i class="f${i}"></i>${FLOW[i]}</span>`).join('')}</div>
+      <p class="small muted" style="margin-top:10px">Atinge o zi ca să notezi simptomele și fluxul.</p>
     </section>
 
     ${ps.length ? `<div class="group-label">Istoric</div><div class="list">${[...ps].reverse().slice(0, 8).map(p => `
@@ -351,6 +417,7 @@ export default {
       },
     }),
     'del-period': el => { if (confirm('Ștergi această perioadă?')) update(s => { s.cycle.periods = s.cycle.periods.filter(p => p.start !== el.dataset.start); }); },
+    'cycle-day': el => daySheet(el.dataset.d),
     'cal-shift': el => {
       const [y, m] = calMonth.split('-').map(Number);
       const d = new Date(y, m - 1 + +el.dataset.n, 1);

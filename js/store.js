@@ -22,7 +22,11 @@ const defaults = () => ({
     log: [],                       // { date, minutes, subject }
   },
   sleep: [],                       // { id, date, bed, wake, hours, quality, source }
-  cycle: { periods: [], avgCycle: 28, avgPeriod: 5 },   // periods: { start, end }
+  cycle: {
+    periods: [],                   // { start, end }
+    days: {},                      // { date: { flow: 0–4, symptoms: ['Crampe'] } }
+    avgCycle: 28, avgPeriod: 5,
+  },
   fitness: { stepGoal: 8000, days: {}, workouts: [] },  // days: { date: { steps, kcal, source } }
   grocery: [],                     // { id, text, cat, done }
   recipes: [],                     // { id, name, category, difficulty, ingredients[], body, notionUrl, own }

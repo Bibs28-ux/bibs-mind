@@ -253,6 +253,16 @@ h1, h2, h3, p { margin: 0; }
 .cal .predicted { border: 1.5px dashed #f48fb1; color: var(--rose); }
 .cal .fertile { background: rgba(200, 180, 242, .55); }
 .cal .ovu { background: #a98cf0; color: #fff; }
+.cal .d { position: relative; }
+button.d { width: 100%; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+/* How heavy the flow was: pale to deep */
+.f1, .cal .d.f1 { background: #fbd9e4; color: #7a2445; }
+.f2, .cal .d.f2 { background: #f7b1c9; color: #5f1a35; }
+.f3, .cal .d.f3 { background: #d94f80; color: #fff; }
+.f4, .cal .d.f4 { background: #a3214f; color: #fff; }
+.fdot { width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+.cal .noted::after { content: ''; position: absolute; bottom: 12%; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.legend i.sdot { width: 5px; height: 5px; background: var(--ink); }
 .cal .today { outline: 2px solid var(--ink); outline-offset: -2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 12px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
