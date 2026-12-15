@@ -6,19 +6,7 @@ import { cycleInfo, lastSleep } from './health.js';
 import * as pomo from '../pomodoro.js';
 import { dueNow, upcoming } from './chores.js';
 import { plan, lei } from './money.js';
-
-export const MOODS = [
-  { id: 'joy', label: 'Bucurie', color: '#ffd36e', face: 'M9 10.5h.01M15 10.5h.01|M8.5 14.5c1.8 2 5.2 2 7 0' },
-  { id: 'calm', label: 'Calm', color: '#9fd3f5', face: 'M8 10.5c.6-.6 1.4-.6 2 0M14 10.5c.6-.6 1.4-.6 2 0|M9.5 15c1.5.8 3.5.8 5 0' },
-  { id: 'tired', label: 'Obosită', color: '#c8b4f2', face: 'M8 11h2.2M13.8 11H16|M10 15.5h4' },
-  { id: 'anx', label: 'Agitată', color: '#ffb38a', face: 'M9 10.5h.01M15 10.5h.01|M8.5 15.5l1.4-1 1.4 1 1.4-1 1.4 1 1.4-1' },
-  { id: 'sad', label: 'Tristă', color: '#8fc0e8', face: 'M9 10.5h.01M15 10.5h.01|M9 16c1.8-1.6 4.2-1.6 6 0' },
-];
-
-function face(m) {
-  const [eyes, mouth] = m.face.split('|');
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="#1f1a22" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${eyes}" stroke-width="${eyes.includes('h.01') ? 3.2 : 1.9}"/><path d="${mouth}"/></svg>`;
-}
+import { moodCard, moodSheet } from '../moods.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -71,7 +59,6 @@ export default {
     const off = state.quoteOffset.date === d ? state.quoteOffset.n : 0;
     const [quote, author] = quoteOfDay(d, off);
     const intent = intentionOfDay();
-    const mood = state.moods[d];
 
     const dayTasks = state.tasks.filter(t => t.scope === 'day' && t.key === d);
     const doneTasks = dayTasks.filter(t => t.done).length;
@@ -115,15 +102,7 @@ export default {
           <span><b style="font-size:20px;font-weight:500">Vision board 2027</b><br><span class="muted">Adaugă intențiile tale și apar aici, câte una pe zi.</span></span>
         </a>`}
 
-        <section class="glass card">
-          <div class="card-title">Cum te simți azi?</div>
-          <div class="moods">
-            ${MOODS.map(m => `
-              <button class="mood ${mood === m.id ? 'on' : ''}" data-act="mood" data-id="${m.id}" aria-pressed="${mood === m.id}">
-                <span class="ball" style="background:radial-gradient(circle at 35% 30%,#fff 0%,${m.color} 55%);color:${m.color}">${face(m)}</span>${m.label}
-              </button>`).join('')}
-          </div>
-        </section>
+        ${moodCard(d)}
 
         ${moneyCard()}
         ${choresCard()}
@@ -144,9 +123,6 @@ export default {
       const d = today();
       s.quoteOffset = { date: d, n: (s.quoteOffset.date === d ? s.quoteOffset.n : 0) + 1 };
     }),
-    mood: el => update(s => {
-      const d = today();
-      s.moods[d] = s.moods[d] === el.dataset.id ? undefined : el.dataset.id;
-    }),
+    'mood-open': el => moodSheet(el.dataset.d),
   },
 };

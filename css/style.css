@@ -148,12 +148,19 @@ h1, h2, h3, p { margin: 0; }
 .intent-card .thumb { width: 58px; height: 58px; border-radius: 18px; flex: none; background: var(--accent); background-size: cover; background-position: center; }
 .intent-card b { display: block; font-weight: 500; font-size: 17px; }
 
-.moods { display: flex; justify-content: space-between; gap: 6px; margin-top: 12px; }
-.mood { display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--muted); flex: 1; }
-.mood .ball { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; filter: saturate(1.1); transition: transform .2s; box-shadow: 0 8px 20px -10px currentColor; }
-.mood .ball svg { width: 30px; height: 30px; }
-.mood.on .ball { transform: scale(1.14); outline: 3px solid #fff; }
-.mood.on { color: var(--ink); font-weight: 500; }
+.mood-card { display: grid; justify-items: center; align-content: center; gap: 10px; width: 100%; min-height: 168px; padding: 22px; text-align: center; border-radius: var(--r-xl); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.mood-card b { font-size: 25px; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.mood-card .card-title, .mood-card .small, .mood-stage .small { color: var(--ink-2); }
+.mood-stage { display: grid; place-content: center; justify-items: center; gap: 8px; height: min(24vh, 210px); margin: -31px -20px 18px; padding: 24px 48px; text-align: center; }
+.mood-stage b { font-size: 28px; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.sheet:has(.mood-stage) .grabber { position: relative; z-index: 1; background: rgba(255,255,255,.85); }
+.sheet .mood-q { text-align: center; padding: 0; margin: 0; font-size: 19px; font-weight: 500; }
+.mood-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 8px; }
+.mood-stage + form .btn { position: sticky; bottom: 0; box-shadow: 0 0 0 10px #fff8f7; }
+.mood-chip { cursor: pointer; position: relative; }
+.mood-chip span { display: block; padding: 11px 15px; border-radius: 15px; font-size: 15px; color: var(--ink); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 38%, #fff), color-mix(in srgb, var(--c) 62%, #fff)); border: 2px solid transparent; }
+.mood-chip input:checked + span { background: #fff; border-color: var(--ink); font-weight: 500; }
+.mood-chip input:focus-visible + span { outline: 3px solid #f3a6c2; outline-offset: 2px; }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .tile { aspect-ratio: 1 / 1; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; border-radius: var(--r-lg); background: rgba(255, 250, 248, .62); border: 1px solid var(--line); }

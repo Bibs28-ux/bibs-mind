@@ -7,7 +7,7 @@ const listeners = new Set();
 const defaults = () => ({
   profile: { name: '' },
   quoteOffset: { date: '', n: 0 },
-  moods: {},                       // { 'YYYY-MM-DD': 'joy' }
+  moods: {},                       // { 'YYYY-MM-DD': ['joy', 'calm'] } (older days: just 'joy')
   vision: {
     boards: [
       { year: 2027, retro: false },
