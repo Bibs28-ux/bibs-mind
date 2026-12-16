@@ -111,10 +111,10 @@ function focus() {
     <details class="glass card" style="margin-top:14px">
       <summary class="card-title" style="cursor:pointer">Durate (minute)</summary>
       <form class="grid-2" style="margin-top:12px" data-change="pomo-settings">
-        <label class="field"><span>Focus</span><input class="input" type="number" min="5" max="90" name="work" value="${p.settings.work}"></label>
-        <label class="field"><span>Pauză scurtă</span><input class="input" type="number" min="1" max="30" name="short" value="${p.settings.short}"></label>
-        <label class="field"><span>Pauză lungă</span><input class="input" type="number" min="5" max="60" name="long" value="${p.settings.long}"></label>
-        <label class="field"><span>Pauză lungă după</span><input class="input" type="number" min="2" max="8" name="every" value="${p.settings.every}"></label>
+        <label class="field"><span>Focus</span><input class="input" type="number" inputmode="numeric" min="5" max="90" name="work" value="${p.settings.work}"></label>
+        <label class="field"><span>Pauză scurtă</span><input class="input" type="number" inputmode="numeric" min="1" max="30" name="short" value="${p.settings.short}"></label>
+        <label class="field"><span>Pauză lungă</span><input class="input" type="number" inputmode="numeric" min="5" max="60" name="long" value="${p.settings.long}"></label>
+        <label class="field"><span>Pauză lungă după</span><input class="input" type="number" inputmode="numeric" min="2" max="8" name="every" value="${p.settings.every}"></label>
       </form>
     </details>`;
 }

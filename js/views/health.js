@@ -484,9 +484,9 @@ function fitnessView() {
       <div class="card-title">Antrenament nou</div>
       <div class="grid-2">
         <label class="field"><span>Tip</span><select class="select" name="type">${WORKOUTS.map(w => `<option>${w}</option>`).join('')}</select></label>
-        <label class="field"><span>Minute</span><input class="input" type="number" name="minutes" min="1" max="600" value="30" required></label>
+        <label class="field"><span>Minute</span><input class="input" type="number" inputmode="numeric" name="minutes" min="1" max="600" value="30" required></label>
         <label class="field"><span>Data</span><input class="input" type="date" name="date" value="${t}" max="${t}" required></label>
-        <label class="field"><span>kcal (opțional)</span><input class="input" type="number" name="kcal" min="0" max="5000"></label>
+        <label class="field"><span>kcal (opțional)</span><input class="input" type="number" inputmode="numeric" name="kcal" min="0" max="5000"></label>
       </div>
       <button class="btn">Adaugă antrenament</button>
     </form>
@@ -494,9 +494,9 @@ function fitnessView() {
     <form class="glass card stack" style="margin-top:14px" data-submit="add-steps">
       <div class="card-title">Pași manual</div>
       <div class="grid-2">
-        <label class="field"><span>Pași</span><input class="input" type="number" name="steps" min="0" max="100000" value="${steps || ''}" required></label>
+        <label class="field"><span>Pași</span><input class="input" type="number" inputmode="numeric" name="steps" min="0" max="100000" value="${steps || ''}" required></label>
         <label class="field"><span>Data</span><input class="input" type="date" name="date" value="${t}" max="${t}" required></label>
-        <label class="field" style="grid-column:1/-1"><span>Obiectiv zilnic</span><input class="input" type="number" name="goal" min="1000" max="50000" step="500" value="${f.stepGoal}"></label>
+        <label class="field" style="grid-column:1/-1"><span>Obiectiv zilnic</span><input class="input" type="number" inputmode="numeric" name="goal" min="1000" max="50000" step="500" value="${f.stepGoal}"></label>
       </div>
       <button class="btn soft">Salvează</button>
     </form>

@@ -43,26 +43,37 @@ export function toast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => el.classList.remove('show'), 2200);
+  toast.t = setTimeout(() => el.classList.remove('show'), Math.max(2200, msg.length * 70));
 }
 window.addEventListener('aura:toast', e => toast(e.detail));
 
 /* ---------- Sheet (bottom modal) ---------- */
 let sheetActions = {};
+let cameFrom = null;
+/** The page behind an open sheet can't be reached with the keyboard or VoiceOver. */
+const blockPage = on => document.querySelectorAll('#view, .tabbar').forEach(x => { x.inert = on; });
 export function openSheet(html, actions = {}) {
   const host = document.getElementById('sheet');
-  host.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grabber"></div><button class="sheet-close" type="button" data-act="close-sheet" aria-label="Închide">✕</button>${html}</div>`;
+  if (host.hidden) cameFrom = document.activeElement;
+  host.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grabber"></div><button class="sheet-close" type="button" data-act="close-sheet" aria-label="Închide">✕</button>${html}</div>`;
   host.hidden = false;
   sheetActions = actions;
-  enableSwipeDown(host.querySelector('.sheet'));
+  blockPage(true);
+  const sheet = host.querySelector('.sheet'), title = sheet.querySelector('h2');
+  if (title) { title.id = 'sheet-title'; sheet.setAttribute('aria-labelledby', 'sheet-title'); }
+  enableSwipeDown(sheet);
   const first = host.querySelector('input, textarea, select');
   if (first && matchMedia('(pointer: fine)').matches) first.focus();
+  else sheet.focus({ preventScroll: true });
 }
 export function closeSheet() {
   const host = document.getElementById('sheet');
   host.hidden = true;
   host.innerHTML = '';
   sheetActions = {};
+  blockPage(false);
+  if (cameFrom?.isConnected) cameFrom.focus({ preventScroll: true });
+  cameFrom = null;
 }
 export const getSheetActions = () => sheetActions;
 

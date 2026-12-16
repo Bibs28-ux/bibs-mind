@@ -146,7 +146,7 @@ function editChore(c) {
           ${REPEAT.map(([d, l]) => `<option value="${d}" ${preset && d === c.every ? 'selected' : ''}>${l}</option>`).join('')}
           <option value="custom" ${preset ? '' : 'selected'}>Altă perioadă…</option></select></label>
       </div>
-      <label class="field" data-custom ${preset ? 'hidden' : ''}><span>La câte zile</span><input class="input" type="number" name="days" min="1" max="730" value="${c.every}"></label>
+      <label class="field" data-custom ${preset ? 'hidden' : ''}><span>La câte zile</span><input class="input" type="number" inputmode="numeric" name="days" min="1" max="730" value="${c.every}"></label>
       <div class="grid-2">
         <label class="field"><span>Ultima dată făcut</span><input class="input" type="date" name="lastDone" value="${c.lastDone}" max="${today()}"></label>
         <label class="field"><span>Amintește-mi</span><select class="select" name="remind">${REMIND.map(([d, l]) => `<option value="${d}" ${d === (c.remind ?? 1) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>

@@ -77,7 +77,7 @@ export function save() {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch (e) {
     console.warn('Save failed', e);
-    window.dispatchEvent(new CustomEvent('aura:toast', { detail: 'Memoria e plină. Șterge câteva imagini din vision board.' }));
+    window.dispatchEvent(new CustomEvent('aura:toast', { detail: 'Nu am putut salva: memoria dispozitivului e plină.' }));
   }
   listeners.forEach(fn => fn());
 }

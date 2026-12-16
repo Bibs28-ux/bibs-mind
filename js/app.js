@@ -24,6 +24,32 @@ function route() {
   return { name: views[name] ? name : (name === 'import' ? 'import' : 'home'), sub, params: new URLSearchParams(query) };
 }
 
+/* Updates can arrive at any moment (sync, a new photo, coming back to the app). They must not wipe what is
+   being typed or swallow a tap: they wait until she is done, and half-filled fields are carried over. */
+let acting = false;     // her own tap or submit is being handled
+let pressing = false;   // a finger is on the page
+let waiting = 0;
+const FIELDS = 'input, textarea, select';
+const typing = () => root.contains(document.activeElement) && document.activeElement.matches('textarea, select, input:not([type=checkbox], [type=radio], [type=file])');
+function later() {
+  clearTimeout(waiting);
+  waiting = setTimeout(() => (pressing || typing() ? later() : render()), 400);
+}
+const changed = f => f.matches('select') ? [...f.options].some(o => o.selected !== o.defaultSelected)
+  : f.matches('[type=checkbox], [type=radio]') ? f.checked !== f.defaultChecked : f.type !== 'file' && f.value !== f.defaultValue;
+/** Remember fields she changed but did not send yet; returns a function that puts them back. */
+function keepFields() {
+  const old = [...root.querySelectorAll(FIELDS)].map(f => ({ name: f.name, type: f.type, value: f.value, checked: f.checked, changed: changed(f) }));
+  return () => {
+    const now = [...root.querySelectorAll(FIELDS)];
+    if (now.length !== old.length) return;
+    old.forEach((o, i) => {
+      if (!o.changed || now[i].name !== o.name || now[i].type !== o.type) return;
+      if (o.type === 'checkbox' || o.type === 'radio') now[i].checked = o.checked; else now[i].value = o.value;
+    });
+  };
+}
+
 function render() {
   const r = route();
 
@@ -35,10 +61,15 @@ function render() {
     return;
   }
 
-  current = views[r.name];
   const key = `${r.name}/${r.sub}`;
+  const onItsOwn = key === lastRoute && !acting;
+  if (onItsOwn && (pressing || typing())) { later(); return; }
+  clearTimeout(waiting);
+  const restore = onItsOwn ? keepFields() : null;
+  current = views[r.name];
   const scrollY = key === lastRoute ? window.scrollY : 0;
   root.innerHTML = current.render(r.sub, r.params);
+  restore?.();
   current.after?.(root, r.sub);
   window.scrollTo(0, scrollY);
   lastRoute = key;
@@ -56,8 +87,13 @@ function dispatch(ev, type) {
   const handler = (inSheet && getSheetActions()[name]) || current.actions?.[name] || globalActions[name];
   if (!handler) return;
   if (type === 'submit') ev.preventDefault();
-  handler(el, ev);
+  acting = true;
+  try { handler(el, ev); } finally { acting = false; }
 }
+root.addEventListener('pointerdown', () => { pressing = true; });
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => setTimeout(() => { pressing = false; }));
+// Safari only shows :active press feedback when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
 for (const host of [root, document.getElementById('sheet')]) {
   host.addEventListener('click', e => dispatch(e, 'act'));
   host.addEventListener('change', e => dispatch(e, 'change'));
@@ -126,6 +162,7 @@ async function remind() {
 seedFinance(state, update);
 sync.startSync();
 initImages();
+navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clear the saved data
 subscribe(render);
 window.addEventListener('aura:render', () => render());
 window.addEventListener('hashchange', render);

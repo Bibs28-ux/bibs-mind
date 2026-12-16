@@ -8,7 +8,16 @@ import { CATS, SOURCES } from '../data/finance.js';
    ========================================================= */
 const F = () => state.fin;
 const sum = (list, k = 'amount') => list.reduce((a, x) => a + (+x[k] || 0), 0);
-const num = v => { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+/** Reads an amount as people type it: 1250, 1.250, 1 250, 1.250,50, 12,5 or 12.50. */
+const num = v => {
+  let s = String(v ?? '').replace(/[^\d.,-]/g, '');
+  const dec = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  // Exactly three digits after the last mark means thousands.
+  const isThousands = dec > 0 && /^\d{3}$/.test(s.slice(dec + 1)) && !/^-?0*[.,]/.test(s);
+  if (dec >= 0) s = s.slice(0, dec).replace(/[.,]/g, '') + (isThousands ? '' : '.') + s.slice(dec + 1);
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+};
 export const lei = n => `${Math.round(n).toLocaleString('ro-RO')} lei`;
 const cat = k => CATS.find(c => c[0] === k) || CATS[CATS.length - 1];
 const sources = () => [...new Set([...SOURCES, ...F().incomes.map(x => x.src).filter(Boolean)])];
@@ -513,7 +522,7 @@ function settingsSheet() {
   openSheet(`
     <h2>Setări buget</h2>
     <form data-submit="fin-settings-save" class="stack">
-      <label class="field"><span>Luna de buget începe pe ziua</span><input class="input" type="number" name="startDay" min="1" max="28" value="${startDay()}"></label>
+      <label class="field"><span>Luna de buget începe pe ziua</span><input class="input" type="number" inputmode="numeric" name="startDay" min="1" max="28" value="${startDay()}"></label>
       <p class="small muted" style="margin-top:-6px">Pune ziua în care îți intră salariul, dacă vrei ca bugetul să meargă de la salariu la salariu.</p>
       <label class="field"><span>Venit estimat pe lună (lei)</span><input class="input" name="planIncome" inputmode="decimal" value="${f.planIncome}"></label>
       <p class="small muted" style="margin-top:-6px">Îl folosesc până notezi veniturile lunii. Dacă notezi mai mult, socotesc cu ce ai notat.</p>
