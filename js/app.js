@@ -2,6 +2,7 @@ import { state, subscribe, update, exportData, importData, resetAll } from './st
 import { openSheet, closeSheet, getSheetActions, formData, toast, esc, today } from './ui.js';
 import * as pomo from './pomodoro.js';
 import { choreReminder } from './views/chores.js';
+import { twoColumns, wide } from './layout.js';
 import { lensReminder } from './views/lenses.js';
 import home from './views/home.js';
 import vision from './views/vision.js';
@@ -70,6 +71,7 @@ function render() {
   const scrollY = key === lastRoute ? window.scrollY : 0;
   root.innerHTML = current.render(r.sub, r.params);
   restore?.();
+  twoColumns(root, r.name, r.sub);
   current.after?.(root, r.sub);
   window.scrollTo(0, scrollY);
   lastRoute = key;
@@ -166,6 +168,7 @@ navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clea
 subscribe(render);
 window.addEventListener('aura:render', () => render());
 window.addEventListener('hashchange', render);
+wide.addEventListener('change', () => { lastRoute = ''; render(); });
 setInterval(pomo.tick, 1000);
 // Left open past midnight: show the new day.
 let shownDay = today();

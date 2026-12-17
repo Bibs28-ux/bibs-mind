@@ -407,3 +407,31 @@ button.d { width: 100%; padding: 0; border: 0; background: none; color: inherit;
 .fin-legend small { font-size: 12px; color: #a59ca8; }
 .tips { display: grid; gap: 10px; padding-left: 18px; font-size: 15px; line-height: 1.45; }
 .tips li::marker { color: #d23a7a; }
+
+/* ---------- Laptop: menu on the left, cards in two columns ---------- */
+@media (min-width: 1000px) {
+  body { padding-left: 248px; }
+  .view { max-width: 1160px; padding: 32px 36px 56px; }
+  .tabbar { left: 20px; top: 20px; bottom: 20px; width: 208px; height: auto; transform: none; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px; padding: 26px 14px; }
+  .tabbar::before { content: "Bib's mind"; font-family: var(--serif); font-size: 25px; padding: 0 12px 20px; }
+  .tabbar a { flex: none; display: flex; align-items: center; gap: 13px; padding: 12px; font-size: 16px; border-radius: 16px; }
+  .tabbar a.on { background: #fff; font-weight: 500; box-shadow: 0 4px 14px -6px rgba(0,0,0,.18); }
+  .toast { left: calc(50% + 124px); bottom: 32px; }
+
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .cols > div > :first-child { margin-top: 0 !important; }
+  .segmented { max-width: 620px; }
+  .tiles { grid-template-columns: repeat(3, 1fr); }
+  .vgrid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .rgrid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .view[data-page="kitchen/grocery"] > :not(.topbar, .segmented) { max-width: 760px; }
+  .wheel { --rim: 245px; }
+
+  /* Windows open in the middle instead of sliding up from the bottom edge. */
+  .sheet-host { align-items: center; }
+  .sheet { width: min(560px, 100%); border-radius: 30px; padding-bottom: 24px; }
+  .sheet .grabber { visibility: hidden; }
+}
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .tabbar a:not(.on):hover { background: rgba(255,255,255,.5); color: var(--ink); }
+}

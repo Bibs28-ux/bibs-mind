@@ -103,6 +103,8 @@ export default {
           <span><b style="font-size:20px;font-weight:500">Vision board 2027</b><br><span class="muted">Adaugă intențiile tale și apar aici, câte una pe zi.</span></span>
         </a>`}
 
+      </div>
+      <div class="stack home-side" style="margin-top:14px">
         ${moodCard(d)}
 
         ${lensCard()}

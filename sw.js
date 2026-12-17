@@ -1,6 +1,6 @@
 // Offline cache: the app works without internet once opened.
-const CACHE = 'aura-v19';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/store.js', 'js/ui.js', 'js/pomodoro.js', 'js/sync.js', 'js/sync-config.js', 'js/merge.js', 'js/images.js', 'js/moods.js', 'js/wheel.js', 'js/ics.js',
+const CACHE = 'aura-v20';
+const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/store.js', 'js/ui.js', 'js/pomodoro.js', 'js/sync.js', 'js/sync-config.js', 'js/merge.js', 'js/images.js', 'js/moods.js', 'js/wheel.js', 'js/ics.js', 'js/layout.js',
   'js/data/quotes.js', 'js/data/lists.js', 'js/data/finance.js',
   'js/views/home.js', 'js/views/vision.js', 'js/views/tasks.js', 'js/views/health.js', 'js/views/kitchen.js', 'js/views/chores.js', 'js/views/lenses.js', 'js/views/money.js',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
