@@ -4,7 +4,7 @@ import { esc, today, longDate, shortDate, icon } from '../ui.js';
 import { quoteOfDay } from '../data/quotes.js';
 import { cycleInfo, lastSleep } from './health.js';
 import * as pomo from '../pomodoro.js';
-import { dueNow, upcoming } from './chores.js';
+import { dueNow, upcoming, choresOn, choreDoneOn } from './chores.js';
 import { lensCard } from './lenses.js';
 import { plan, lei } from './money.js';
 import { moodCard, moodSheet } from '../moods.js';
@@ -62,7 +62,9 @@ export default {
     const intent = intentionOfDay();
 
     const dayTasks = state.tasks.filter(t => t.scope === 'day' && t.key === d);
-    const doneTasks = dayTasks.filter(t => t.done).length;
+    const house = choresOn(d);
+    const allToday = dayTasks.length + house.length;
+    const doneTasks = dayTasks.filter(t => t.done).length + house.filter(c => choreDoneOn(c, d)).length;
     const sleep = lastSleep();
     const cyc = cycleInfo();
     const steps = state.fitness.days[d]?.steps;
@@ -112,7 +114,7 @@ export default {
         ${choresCard()}
 
         <section class="tiles">
-          ${tile('#/tasks', '#f48fb1', dayTasks.length ? `${doneTasks}/${dayTasks.length}` : '—', 'Taskuri azi')}
+          ${tile('#/tasks', '#f48fb1', allToday ? `${doneTasks}/${allToday}` : '—', 'Taskuri azi')}
           ${tile('#/tasks/focus', '#ff8a65', `<span data-pomo-time>${pomo.fmt(pomo.remaining())}</span>`, `${pomo.todayCount()} sesiuni focus`)}
           ${tile('#/health/sleep', '#a98cf0', sleep ? `${sleep.hours.toFixed(1)}h` : '—', 'Somn')}
           ${tile('#/health/cycle', '#e8577e', cyc ? `Ziua ${cyc.day}` : '—', 'Ciclu')}

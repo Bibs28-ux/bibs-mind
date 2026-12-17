@@ -43,6 +43,32 @@ export function upcoming() {
 }
 export const dueNow = () => state.chores.filter(isDue);
 
+/** Chores that belong to a day: done then (past), due or late (today), or expected then (future, repeats included). */
+export function choresOn(d) {
+  const t = today();
+  return state.chores.filter(c => {
+    if (d < t) return c.lastDone === d || c.prev === d;
+    if (d === t) return isDue(c) || doneToday(c);
+    // A late chore sits on today, so its next turn is counted from today.
+    const next = addDays(isDue(c) ? t : c.lastDone, c.every);
+    return d >= next && daysBetween(next, d) % c.every === 0;
+  });
+}
+export const choreDoneOn = (c, d) => d <= today() && (c.lastDone === d || c.prev === d);
+
+/** The "Casă" part of a day in Taskuri › Zilnic. It can be ticked only today; other days just show the plan. */
+export function dayGroup(d) {
+  const list = choresOn(d).sort((a, b) => choreDoneOn(a, d) - choreDoneOn(b, d) || sortKey(a) - sortKey(b) || a.name.localeCompare(b.name, 'ro'));
+  if (!list.length) return '';
+  return `<div class="group-label">Casă</div><div class="list">${list.map(c => d === today() ? item(c) : `
+    <div class="item ${choreDoneOn(c, d) ? 'done' : ''}">
+      <span class="plan-dot" aria-hidden="true"></span>
+      <button class="txt chore-txt" data-act="chore-edit" data-id="${c.id}">${esc(c.name)}
+        <div class="meta">${esc(c.room)} · ${repeatLabel(c.every)} · ${choreDoneOn(c, d) ? 'făcut' : 'planificat'}</div>
+      </button>
+    </div>`).join('')}</div>`;
+}
+
 function item(c) {
   const st = status(c);
   return `

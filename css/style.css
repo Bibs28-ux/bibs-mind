@@ -199,7 +199,7 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Week strip (arc) ---------- */
 .date-hero { text-align: center; padding: 20px 10px 8px; }
 .date-hero .month { font-size: 48px; font-weight: 600; letter-spacing: -.03em; color: var(--ink); }
-.date-panel { position: relative; overflow: hidden; padding: 10px 8px 18px; }
+.date-panel { position: relative; overflow: hidden; padding: 10px 8px 40px; }
 .date-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 30% 60%, rgba(200, 70, 170, .55), transparent 55%), radial-gradient(circle at 75% 55%, rgba(255, 120, 90, .5), transparent 55%); filter: blur(20px); }
 .week { display: flex; justify-content: space-between; padding: 4px 4px 0; }
 .week button { display: grid; justify-items: center; gap: 8px; width: 13.5%; color: var(--ink); font-size: 14px; }
@@ -230,6 +230,7 @@ h1, h2, h3, p { margin: 0; }
 .del, .check, .sheet-close { touch-action: manipulation; }
 .del, .check { position: relative; }
 .del::before, .check::before, .sheet-close::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
+.plan-dot { width: 10px; height: 10px; margin: 0 8px; flex: none; border-radius: 50%; background: #d8b7c9; }
 .group-label { font-size: 13px; color: var(--muted); margin: 12px 4px 2px; text-transform: uppercase; letter-spacing: .06em; }
 .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 15px; }
 .progress { height: 8px; border-radius: 99px; background: rgba(255,255,255,.7); overflow: hidden; }

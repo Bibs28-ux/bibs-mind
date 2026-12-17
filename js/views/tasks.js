@@ -10,22 +10,25 @@ const tasksFor = (scope, key) => state.tasks.filter(t => t.scope === scope && t.
 
 function taskList(scope, key, placeholder) {
   const list = tasksFor(scope, key).sort((a, b) => a.done - b.done || a.createdAt - b.createdAt);
-  const done = list.filter(t => t.done).length;
+  const house = scope === 'day' ? chores.choresOn(key) : [];
+  const total = list.length + house.length;
+  const done = list.filter(t => t.done).length + house.filter(c => chores.choreDoneOn(c, key)).length;
   return `
-    ${list.length ? `<div class="row small muted" style="margin:4px 4px 0"><span>${done} din ${list.length} gata</span><span class="spacer"></span></div>
-    <div class="progress"><i style="width:${done / list.length * 100}%"></i></div>` : ''}
+    ${total ? `<div class="row small muted" style="margin:4px 4px 0"><span>${done} din ${total} gata</span><span class="spacer"></span></div>
+    <div class="progress"><i style="width:${done / total * 100}%"></i></div>` : ''}
     <form class="add-row" data-submit="add-task" data-scope="${scope}" data-key="${key}">
       <input name="text" placeholder="${placeholder}" maxlength="140" autocomplete="off" aria-label="Task nou">
       <button aria-label="Adaugă">＋</button>
     </form>
-    <div class="list">
+    ${list.length || !house.length ? `<div class="list">
       ${list.map(t => `
         <div class="item ${t.done ? 'done' : ''}">
           <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${t.done ? 'Marchează nefăcut' : 'Marchează făcut'}"></button>
           <span class="txt">${esc(t.text)}</span>
           <button class="del" data-act="del" data-id="${t.id}" aria-label="Șterge">×</button>
         </div>`).join('') || '<p class="empty">Nimic aici încă. Adaugă primul task.</p>'}
-    </div>`;
+    </div>` : ''}
+    ${house.length ? chores.dayGroup(key) : ''}`;
 }
 
 function daily() {
@@ -45,7 +48,7 @@ function daily() {
         ${days.map((x, i) => {
           const off = Math.abs(i - 3);
           const dd = parseISO(x);
-          const has = tasksFor('day', x).length;
+          const has = tasksFor('day', x).length || chores.choresOn(x).length;
           return `<button class="${x === day ? 'sel' : ''} ${has ? 'has' : ''}" style="transform:translateY(${off * off * 3}px)" data-act="pick-day" data-d="${x}">
             <span class="dn">${DAYS_SHORT[(dd.getDay() + 6) % 7]}</span><span class="dd">${dd.getDate()}</span></button>`;
         }).join('')}
