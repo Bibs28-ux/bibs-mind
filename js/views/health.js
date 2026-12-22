@@ -1,6 +1,7 @@
 import { state, update } from '../store.js';
 import { esc, uid, today, addDays, daysBetween, parseISO, iso, shortDate, longDate, MONTHS, DAYS_SHORT, cap, formData, openSheet, closeSheet, toast, icon } from '../ui.js';
 import * as lenses from './lenses.js';
+import { periodId } from '../ids.js';
 import { mountWheel } from '../wheel.js';
 import { MOODS, moodOf, moodsOn, setMoods, moodCard, moodSheet, moodGradient, moodFromText, isMoodSymptom } from '../moods.js';
 
@@ -84,7 +85,7 @@ export function applyHealthImport(params) {
       got.push('antrenament');
     }
     const period = params.get('period');
-    if (period === 'start' && !s.cycle.periods.some(p => p.start === date)) { s.cycle.periods.push({ start: date, end: '' }); got.push('ciclu'); }
+    if (period === 'start' && !s.cycle.periods.some(p => p.start === date)) { s.cycle.periods.push({ id: periodId(s.cycle.periods, date), start: date, end: '' }); got.push('ciclu'); }
     if (period === 'end') {
       const open = [...s.cycle.periods].sort((a, b) => b.start.localeCompare(a.start)).find(p => !p.end && p.start <= date);
       if (open) { open.end = date; got.push('ciclu'); }
@@ -374,7 +375,7 @@ function cycleView() {
 
     ${ps.length ? `<div class="group-label">Istoric</div><div class="list">${[...ps].reverse().slice(0, 8).map(p => `
       <div class="item"><span class="txt">${shortDate(p.start)} – ${p.end ? shortDate(p.end) : 'în curs'}<div class="meta">${p.end ? daysBetween(p.start, p.end) + 1 + ' zile' : ''}</div></span>
-      <button class="del" data-act="del-period" data-start="${p.start}" aria-label="Șterge">×</button></div>`).join('')}</div>` : ''}
+      <button class="del" data-act="del-period" data-id="${p.id}" aria-label="Șterge">×</button></div>`).join('')}</div>` : ''}
 
     <p class="muted small" style="margin:14px 4px">Estimările se bazează pe istoricul tău și devin mai precise după 3–4 cicluri. Nu sunt o metodă de contracepție.</p>`;
 }
@@ -542,7 +543,7 @@ export default {
 
     'period-start': () => update(s => {
       const t = today();
-      if (!s.cycle.periods.some(p => p.start === t)) s.cycle.periods.push({ start: t, end: '' });
+      if (!s.cycle.periods.some(p => p.start === t)) s.cycle.periods.push({ id: periodId(s.cycle.periods, t), start: t, end: '' });
     }),
     'period-end': () => update(s => {
       const open = [...s.cycle.periods].sort((a, b) => b.start.localeCompare(a.start)).find(p => !p.end);
@@ -561,13 +562,14 @@ export default {
         const f = formData(form);
         if (f.end && f.end < f.start) { toast('Ultima zi e înainte de prima'); return; }
         update(s => {
-          s.cycle.periods = s.cycle.periods.filter(p => p.start !== f.start);
-          s.cycle.periods.push({ start: f.start, end: f.end || '' });
+          const same = s.cycle.periods.find(p => p.start === f.start);   // the same period again: keep its id, change the end
+          if (same) same.end = f.end || '';
+          else s.cycle.periods.push({ id: periodId(s.cycle.periods, f.start), start: f.start, end: f.end || '' });
         });
         closeSheet();
       },
     }),
-    'del-period': el => { if (confirm('Ștergi această perioadă?')) update(s => { s.cycle.periods = s.cycle.periods.filter(p => p.start !== el.dataset.start); }); },
+    'del-period': el => { if (confirm('Ștergi această perioadă?')) update(s => { s.cycle.periods = s.cycle.periods.filter(p => p.id !== el.dataset.id); }); },
     'mood-open': el => moodSheet(el.dataset.d),
     'cycle-day': el => {
       const d = el.dataset.d;

@@ -1,7 +1,7 @@
 // Pomodoro timer. It stores the end time rather than counting down,
 // so it stays correct when the phone locks or the tab sleeps.
 import { state, update } from './store.js';
-import { today, toast } from './ui.js';
+import { today, toast, uid } from './ui.js';
 
 const p = () => state.pomodoro;
 
@@ -37,7 +37,7 @@ export function finish(skipped = false) {
   update(st => {
     const pm = st.pomodoro;
     if (wasWork && !skipped) {
-      pm.log.push({ date: today(), minutes: pm.settings.work, subject: pm.subject });
+      pm.log.push({ id: uid(), date: today(), minutes: pm.settings.work, subject: pm.subject });
       pm.count += 1;
     }
     pm.mode = wasWork ? (pm.count > 0 && pm.count % pm.settings.every === 0 ? 'long' : 'short') : 'work';

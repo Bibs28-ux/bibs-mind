@@ -4,6 +4,7 @@
 import { state, subscribe, replaceState } from './store.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './sync-config.js';
 import { merge } from './merge.js';
+import { withIds } from './ids.js';
 import { esc, toast, openSheet, closeSheet, formData } from './ui.js';
 
 const AUTH_KEY = 'aura.sync';
@@ -122,7 +123,7 @@ async function syncOnce() {
 
   const merged = remote.updated_at === base?.at
     ? local                                              // nothing new online: just send ours if it changed
-    : merge(base?.at ? base.data : undefined, local, remote.data);
+    : merge(base?.at ? withIds(base.data) : undefined, local, withIds(remote.data));
 
   if (JSON.stringify(merged) !== JSON.stringify(local)) {
     applying = true;

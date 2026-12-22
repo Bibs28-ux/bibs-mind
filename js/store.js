@@ -1,6 +1,8 @@
 // All app data lives in one object, saved to localStorage on every change.
 // A later sync layer (online account) can replace load/save without touching the views.
 
+import { withIds } from './ids.js';
+
 const KEY = 'aura.v1';
 const listeners = new Set();
 
@@ -19,11 +21,11 @@ const defaults = () => ({
   pomodoro: {
     settings: { work: 25, short: 5, long: 15, every: 4 },
     mode: 'work', running: false, endAt: 0, remaining: 25 * 60, subject: '', count: 0,
-    log: [],                       // { date, minutes, subject }
+    log: [],                       // { id, date, minutes, subject }
   },
   sleep: [],                       // { id, date, bed, wake, hours, quality, source }
   cycle: {
-    periods: [],                   // { start, end }
+    periods: [],                   // { id, start, end }
     days: {},                      // { date: { flow: 0–4, symptoms: ['Crampe'] } }
     avgCycle: 28, avgPeriod: 5,
   },
@@ -55,7 +57,7 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaults();
-    return deepMerge(defaults(), JSON.parse(raw));
+    return withIds(deepMerge(defaults(), JSON.parse(raw)));
   } catch {
     return defaults();
   }
@@ -94,7 +96,7 @@ export function exportData() { return JSON.stringify(state, null, 2); }
 
 export function importData(json) {
   const parsed = JSON.parse(json);
-  const fresh = deepMerge(defaults(), parsed);
+  const fresh = withIds(deepMerge(defaults(), parsed));
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, fresh);
   save();
@@ -102,7 +104,7 @@ export function importData(json) {
 
 /** Swap in a whole state object (used by sync). */
 export function replaceState(obj) {
-  const fresh = deepMerge(defaults(), JSON.parse(JSON.stringify(obj)));
+  const fresh = withIds(deepMerge(defaults(), JSON.parse(JSON.stringify(obj))));
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, fresh);
   save();
