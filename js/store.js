@@ -20,6 +20,8 @@ const defaults = () => ({
   goals: [],                       // { id, title, area, why, cardId, steps: [{ id, text, done }], createdAt }
   habits: [],                      // { id, name, area, perWeek (1–7), goalId, since (week it started), createdAt }
   habitChecks: {},                 // { 'YYYY-MM-DD': { habitId: true } }: objects per day, so ticks merge one by one
+  challenges: [],                  // { id, name, note, days (length), start, icon, createdAt }
+  challengeDays: {},               // { 'YYYY-MM-DD': { challengeId: true } }: like habitChecks
   water: { goal: 2000, days: {} }, // days: { 'YYYY-MM-DD': ml }
   feelWords: [],                   // [{ id, text }]: how 2027 should feel
   lifeWheel: {},                   // { 'YYYY-MM': { 'Carieră': 7, … } }: her own 1–10 per area, once a month

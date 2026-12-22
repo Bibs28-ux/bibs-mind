@@ -1,13 +1,13 @@
 // The monthly review: a plain-text summary of a month, to paste into a chat with Claude.
 // She ticks what goes in; the cycle, money and journal stay out unless she adds them.
 import { state } from './store.js';
-import { MONTHS, addDays, weekStart, parseISO } from './ui.js';
+import { MONTHS, addDays, weekStart, parseISO, today } from './ui.js';
 import { AREAS } from './areas.js';
 import { moodsOn, moodOf } from './moods.js';
 import { goalProgress } from './views/goals.js';
 
 export const PARTS = [
-  ['goals', 'Obiective', true], ['habits', 'Obiceiuri', true], ['tasks', 'Taskuri', true],
+  ['goals', 'Obiective', true], ['habits', 'Obiceiuri', true], ['challenges', 'Provocări', true], ['tasks', 'Taskuri', true],
   ['wheel', 'Roata vieții', true], ['reviews', 'Review-urile săptămânale', true],
   ['moods', 'Stări', true], ['sleep', 'Somn', true], ['water', 'Apă', true],
   ['cycle', 'Ciclu', false], ['money', 'Bani', false], ['journal', 'Jurnal', false],
@@ -31,6 +31,12 @@ const BUILD = {
       const n = ds.filter(d => state.habitChecks[d]?.[h.id]).length;
       return `- ${h.name}: ${n === 1 ? 'o bifă' : `${n} bife`} (ținta: ${h.perWeek === 7 ? 'zilnic' : `${h.perWeek}× pe săptămână`}, cam ${h.perWeek * weeks} în ${weeks} săptămâni)`;
     }).join('\n');
+  },
+  challenges(mk, ds) {
+    return state.challenges.map(c => {
+      const on = ds.filter(d => d >= c.start && d < addDays(c.start, c.days) && d <= today());
+      return on.length && `- ${c.name}: ${zile(on.filter(d => state.challengeDays[d]?.[c.id]).length)} din ${on.length} în luna asta`;
+    }).filter(Boolean).join('\n');
   },
   tasks(mk) {
     const ts = state.tasks.filter(t => t.scope === 'day' && inMonth(t.key, mk));

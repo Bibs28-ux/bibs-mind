@@ -7,6 +7,7 @@ const MENU = [
     ['home', 'Acasă', '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>'],
     ['tasks/daily', 'Taskuri', '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.3 4.6-4.8"/>'],
     ['tasks/obiceiuri', 'Obiceiuri', '<path d="M12 20.5V11M12 14c-4.5 0-7-2.3-7-6.5 4.5 0 7 2.3 7 6.5zM12 11c0-4.2 2.5-6.5 7-6.5 0 4.2-2.5 6.5-7 6.5z"/>'],
+    ['provocari', 'Provocări', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8.5 20.5h7M10 20.5c0-2 .7-3.5 2-3.5s2 1.5 2 3.5M8 5.5H4.5c0 3 1.5 4.5 3.7 4.7M16 5.5h3.5c0 3-1.5 4.5-3.7 4.7"/>'],
     ['tasks/weekly', 'Săptămâna', '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h8"/>'],
     ['tasks/focus', 'Focus', '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5"/>'],
   ]],
