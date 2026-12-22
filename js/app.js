@@ -14,6 +14,7 @@ import provocari from './views/challenges.js';
 import notite from './views/notes.js';
 import proiecte from './views/projects.js';
 import oameni from './views/people.js';
+import calatorii from './views/travel.js';
 import { seedFinance } from './data/finance.js';
 import * as sync from './sync.js';
 import { initImages } from './images.js';
@@ -22,7 +23,7 @@ import { markNav } from './nav.js';
 
 playIntro(today());
 
-const views = { home, vision, tasks, health, kitchen, bani, provocari, notite, proiecte, oameni };
+const views = { home, vision, tasks, health, kitchen, bani, provocari, notite, proiecte, oameni, calatorii };
 const root = document.getElementById('view');
 let current = home;
 let lastRoute = '';

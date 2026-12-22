@@ -9,7 +9,7 @@ import { CATS, SOURCES } from '../data/finance.js';
 const F = () => state.fin;
 const sum = (list, k = 'amount') => list.reduce((a, x) => a + (+x[k] || 0), 0);
 /** Reads an amount as people type it: 1250, 1.250, 1 250, 1.250,50, 12,5 or 12.50. */
-const num = v => {
+export const num = v => {
   let s = String(v ?? '').replace(/[^\d.,-]/g, '');
   const dec = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
   // Exactly three digits after the last mark means thousands.

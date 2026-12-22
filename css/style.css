@@ -670,6 +670,7 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .slider { width: 100%; height: 44px; margin: 0; accent-color: #c2187a; }
 .photo-field { display: grid; justify-items: start; gap: 8px; }
 .photo-field .img-pick { width: 100%; }
+.photo-field .btn[hidden] { display: none; }
 
 /* ---------- Oamenii mei ---------- */
 .avatar { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-size: 21px; color: var(--ink); border: 1px solid rgba(120, 60, 90, .12); }
@@ -696,6 +697,32 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .bday-row { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 5.4em; gap: 8px; }
 .bday-row .select { padding-left: 13px; }
 
+/* ---------- Călătorii ---------- */
+.ticket-wrap { filter: drop-shadow(0 10px 16px rgba(120, 60, 90, .16)); margin-bottom: 14px; }
+/* Two halves with a round bite on each side where a ticket would be torn. */
+.ticket-top, .ticket-info { background: #fffafa; }
+.ticket-top { padding: 20px 22px 24px; border-radius: 26px 26px 0 0;
+  -webkit-mask: radial-gradient(circle 11px at 0 100%, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, transparent 10.5px, #000 11px) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 100%, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, transparent 10.5px, #000 11px) right / 51% 100% no-repeat; }
+.ticket-info { padding: 20px 22px; border-radius: 0 0 26px 26px; margin-top: -1px; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 14px;
+  -webkit-mask: radial-gradient(circle 11px at 0 0, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 10.5px, #000 11px) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 0, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 10.5px, #000 11px) right / 51% 100% no-repeat; }
+.ticket-info::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; border-top: 2px dashed rgba(120, 60, 90, .22); }
+.ticket-when { font-weight: 500; font-size: 15px; color: #b8285a; white-space: nowrap; }
+.ticket-route { display: grid; grid-template-columns: minmax(0, auto) minmax(48px, 1fr) minmax(0, auto); align-items: end; gap: 12px; margin-top: 18px; }
+.ticket-route > span { min-width: 0; overflow-wrap: anywhere; }
+.ticket-route > span:last-child { text-align: right; }
+.ticket-route span span, .ticket-info span { display: block; font-size: 12.5px; color: var(--muted); }
+.ticket-route b { font-family: var(--serif); font-weight: 400; font-size: 23px; line-height: 1.2; }
+.ticket-route.long { grid-template-columns: minmax(0, 1fr); }
+.ticket-route.long .ticket-line { display: none; }
+.ticket-route.long > span:last-child { text-align: left; }
+.ticket-line { height: 28px; display: grid; place-items: center; background: linear-gradient(90deg, rgba(120, 60, 90, .35) 50%, transparent 0) center / 8px 1.5px repeat-x; }
+.ticket-line svg { width: 32px; height: 28px; padding: 0 3px; background: #fffafa; fill: none; stroke: #b8285a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ticket-info b { display: block; font-weight: 500; font-size: 16px; margin-top: 2px; overflow-wrap: anywhere; }
+.trip-dot { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ffe1cf; }
+.trip-dot svg { width: 22px; height: 22px; fill: none; stroke: #b8285a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- Laptop: menu on the left, cards in two columns ---------- */
 @media (min-width: 1000px) {
   body { padding-left: 248px; }
@@ -715,6 +742,7 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
   .cols > div > :first-child { margin-top: 0 !important; }
   .segmented { max-width: 620px; }
   .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ticket-wrap { margin-bottom: 20px; }
   .notes-page { grid-template-columns: 360px minmax(0, 1fr); gap: 20px; }
   .note-form { position: sticky; top: 32px; }
   .note-form .chips { flex-wrap: wrap; }
