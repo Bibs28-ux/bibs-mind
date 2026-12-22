@@ -12,7 +12,7 @@ const RIGHT = {
   'tasks/casa': are('.card-title, .list'),
   'tasks/focus': are('.stats, details'),
   'tasks/obiceiuri': are('.year-card'),
-  'vision/anul': are('.wheel-card, .letter-card'),
+  'vision/anul': are('.wheel-card, .month-card, .letter-card'),
   'health/sleep': are('.group-label, .list'),
   'health/cycle': el => !el.matches('.wheel, .period-row'),
   'health/moods': from(2),

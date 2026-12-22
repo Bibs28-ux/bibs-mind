@@ -3,6 +3,7 @@ import { esc, uid, today, addDays, daysBetween, parseISO, iso, shortDate, longDa
 import * as lenses from './lenses.js';
 import { periodId } from '../ids.js';
 import { mountWheel } from '../wheel.js';
+import * as journal from '../journal.js';
 import { MOODS, moodOf, moodsOn, setMoods, moodCard, moodSheet, moodGradient, moodFromText, isMoodSymptom } from '../moods.js';
 
 /* =========================================================
@@ -421,6 +422,7 @@ function moodView() {
 
   return `
     ${moodCard(t)}
+    ${journal.journalCard(t)}
 
     <section class="glass card" style="margin-top:14px">
       <div class="row" style="margin-bottom:12px">
@@ -521,7 +523,7 @@ export default {
       <nav class="segmented five">
         <a href="#/health/sleep" class="${tab === 'sleep' ? 'on' : ''}">Somn</a>
         <a href="#/health/cycle" class="${tab === 'cycle' ? 'on' : ''}">Ciclu</a>
-        <a href="#/health/moods" class="${tab === 'moods' ? 'on' : ''}">Stări</a>
+        <a href="#/health/moods" class="${tab === 'moods' ? 'on' : ''}">Jurnal</a>
         <a href="#/health/lenses" class="${tab === 'lenses' ? 'on' : ''}">Lentile</a>
         <a href="#/health/fitness" class="${tab === 'fitness' ? 'on' : ''}">Fitness</a>
       </nav>
@@ -532,6 +534,7 @@ export default {
 
   actions: {
     ...lenses.actions,
+    ...journal.actions,
     'health-connect': () => healthSheet(),
 
     'add-sleep': form => {

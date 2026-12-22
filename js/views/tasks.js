@@ -1,5 +1,5 @@
 import { state, update } from '../store.js';
-import { esc, uid, today, addDays, parseISO, weekStart, shortDate, MONTHS, DAYS_SHORT, cap, icon, formData } from '../ui.js';
+import { esc, uid, today, addDays, parseISO, weekStart, shortDate, MONTHS, DAYS_SHORT, cap, icon, formData, toast } from '../ui.js';
 import * as pomo from '../pomodoro.js';
 import * as chores from './chores.js';
 import * as habits from './habits.js';
@@ -71,7 +71,29 @@ function weekly() {
         <button class="icon-btn" style="background:#2e2a31;border-color:#3a353d;color:#fff" data-act="shift-week" data-n="7" aria-label="Săptămâna viitoare">${icon.right}</button>
       </div>
     </section>
-    <div class="stack" style="margin-top:14px">${taskList('week', week, 'Obiectiv pentru săptămâna asta')}</div>`;
+    <div class="stack" style="margin-top:14px">${taskList('week', week, 'Obiectiv pentru săptămâna asta')}</div>
+    ${weekReview()}`;
+}
+
+/** Three short lines at the end of the week. Nothing to fill in is required. */
+function weekReview() {
+  if (week > weekStart()) return '';
+  const r = state.reviews[week] || {};
+  const field = (name, label, ph) => `<label class="field"><span>${label}</span>
+    <input class="input" name="${name}" maxlength="140" value="${esc(r[name] || '')}" placeholder="${ph}" autocomplete="off"></label>`;
+  return `
+    <section class="glass card review-card">
+      <div class="card-title">Review-ul săptămânii</div>
+      <p class="muted small" style="margin:4px 0 12px">Un minut, la final de săptămână. Câte un rând.</p>
+      <form data-submit="review-save" class="review-form">
+        ${field('good', 'Ce a mers', 'ex: am alergat de 3 ori')}
+        ${field('drop', 'Ce las', 'ex: scrollatul seara')}
+        <fieldset class="plain"><legend>3 priorități pentru săptămâna următoare</legend>
+          ${[1, 2, 3].map(i => `<input class="input" name="p${i}" maxlength="80" value="${esc(r['p' + i] || '')}" placeholder="${i}." aria-label="Prioritatea ${i}" autocomplete="off">`).join('')}
+        </fieldset>
+        <button class="btn block">Salvează</button>
+      </form>
+    </section>`;
 }
 
 function focus() {
@@ -144,6 +166,12 @@ export default {
   },
 
   actions: {
+    'review-save': form => {
+      const f = formData(form), r = {};
+      for (const k of ['good', 'drop', 'p1', 'p2', 'p3']) if (f[k]?.trim()) r[k] = f[k].trim();
+      update(s => { if (Object.keys(r).length) s.reviews[week] = r; else delete s.reviews[week]; });
+      toast(Object.keys(r).length ? 'Review salvat. Săptămână bună!' : 'Review gol, nimic de salvat');
+    },
     ...chores.actions,
     ...habits.actions,
     'add-task': form => {

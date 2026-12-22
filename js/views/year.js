@@ -4,6 +4,7 @@ import { esc, uid, today, addDays, daysBetween, shortDate, MONTHS, openSheet, cl
 import { AREAS, areaColor } from '../areas.js';
 import { imageUrl } from '../images.js';
 import { makeCollage, saveImage, SIZES } from '../collage.js';
+import { PARTS, monthSummary } from '../summary.js';
 
 const YEAR = 2027;
 const monthKey = (d = today()) => d.slice(0, 7);
@@ -219,13 +220,43 @@ function readLetter(id) {
     <div class="letter-read">${esc(l.text).replace(/\n/g, '<br>')}</div>`);
 }
 
+/* ---------- Monthly review: a summary to paste into Claude ---------- */
+// In the first week of a month the review is about the month that just ended.
+const reviewMonth = () => { const t = today(); return +t.slice(8) <= 7 ? addDays(t.slice(0, 8) + '01', -1).slice(0, 7) : t.slice(0, 7); };
+function monthCard() {
+  return `
+    <section class="glass card month-card">
+      <div class="card-title">Review-ul lunii</div>
+      <p class="muted small" style="margin:6px 0 12px">Copiezi rezumatul lunii ${monthName(reviewMonth())} și îl lipești într-o discuție cu Claude.</p>
+      <button class="btn block" data-act="month-review">Copiază rezumatul pentru Claude</button>
+    </section>`;
+}
+function monthSheet() {
+  const mk = reviewMonth(), parts = new Set(PARTS.filter(p => p[2]).map(p => p[0]));
+  const preview = () => { const el = document.getElementById('month-text'); if (el) el.value = monthSummary(mk, parts); };
+  openSheet(`
+    <h2>Review-ul lunii ${monthName(mk)}</h2>
+    <p class="muted small" style="margin:-6px 0 10px">Alege ce intră în rezumat.</p>
+    <div class="chips wrap">${PARTS.map(([k, label, on]) => `<label class="chip pick"><input type="checkbox" class="sr-only" data-change="month-part" value="${k}" ${on ? 'checked' : ''}>${label}</label>`).join('')}</div>
+    <textarea class="textarea month-text" id="month-text" readonly aria-label="Textul care se copiază">${esc(monthSummary(mk, parts))}</textarea>
+    <button class="btn accent block" data-act="month-copy" style="margin-top:12px">Copiază</button>`, {
+    'month-part': el => { el.checked ? parts.add(el.value) : parts.delete(el.value); preview(); },
+    'month-copy': async () => {
+      const ta = document.getElementById('month-text');
+      try { await navigator.clipboard.writeText(ta.value); toast('Copiat. Lipește-l în Claude.'); }
+      catch { ta.focus(); ta.select(); toast('Selectat. Apasă Copiază din meniu.'); }
+    },
+  });
+}
+
 export function render() {
-  return `${feelCard()}${wheelCard()}${collageCard()}${letterCard()}`;
+  return `${feelCard()}${wheelCard()}${monthCard()}${collageCard()}${letterCard()}`;
 }
 
 export const actions = {
   'feel-edit': () => feelSheet(),
   'wheel-rate': () => rateSheet(),
+  'month-review': () => monthSheet(),
   'collage-area': el => { const a = el.dataset.a; skip.has(a) ? skip.delete(a) : skip.add(a); update(() => {}); },
   'collage-make': el => makeAndSave(el, el.dataset.k),
   'letter-new': () => letterSheet(),
