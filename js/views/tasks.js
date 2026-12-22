@@ -7,6 +7,9 @@ import * as habits from './habits.js';
 let day = today();
 let week = weekStart();
 
+/** Used by the home page: the day to show when Taskuri opens. */
+export function openDay(d) { day = d; }
+
 const tasksFor = (scope, key) => state.tasks.filter(t => t.scope === scope && t.key === key);
 
 function taskList(scope, key, placeholder) {

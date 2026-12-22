@@ -1,6 +1,6 @@
 import { state, update } from '../store.js';
 import { imageUrl } from '../images.js';
-import { esc, uid, today, longDate, icon, openSheet, closeSheet, formData, toast } from '../ui.js';
+import { esc, uid, today, addDays, weekStart, parseISO, longDate, DAYS_SHORT, icon, openSheet, closeSheet, formData, toast } from '../ui.js';
 import { quoteOfDay } from '../data/quotes.js';
 import { cycleInfo, lastSleep } from './health.js';
 import * as pomo from '../pomodoro.js';
@@ -10,6 +10,7 @@ import { plan, lei } from './money.js';
 import { moodCard, moodSheet } from '../moods.js';
 import { habitsForToday, isChecked, toggleHabit } from './habits.js';
 import { goalProgress } from './goals.js';
+import { openDay } from './tasks.js';
 import { areaColor } from '../areas.js';
 import { readyLetters } from './year.js';
 import { birthdayCard } from './people.js';
@@ -34,10 +35,24 @@ function intentionOfDay() {
 }
 
 /* ---------- Today: tasks, habits, goals ---------- */
+function dayTasks(d) {
+  const tasks = state.tasks.filter(t => t.scope === 'day' && t.key === d), house = choresOn(d);
+  return { tasks, done: tasks.filter(x => x.done).length + house.filter(c => choreDoneOn(c, d)).length, total: tasks.length + house.length };
+}
+
+/** The current week, Monday to Sunday. A day opens in Taskuri; a dot means something is planned, a tick that all of it is done. */
+function weekStrip() {
+  const t = today(), start = weekStart(t);
+  return `
+    <nav class="glass week-strip" aria-label="Săptămâna asta">${DAYS_SHORT.map((name, i) => {
+      const d = addDays(start, i), x = dayTasks(d), all = x.total && x.done === x.total;
+      return `<button class="${d === t ? 'now' : ''}" data-act="home-day" data-d="${d}" ${d === t ? 'aria-current="date"' : ''} aria-label="${longDate(d)}: ${x.total ? `${x.done} din ${x.total} făcute` : 'nimic planificat'}">
+        <span>${name}</span><b>${parseISO(d).getDate()}</b><i class="${all ? 'all' : x.total ? 'some' : ''}"></i></button>`;
+    }).join('')}</nav>`;
+}
+
 function todayNumbers(d = today()) {
-  const tasks = state.tasks.filter(t => t.scope === 'day' && t.key === d);
-  const house = choresOn(d);
-  const t = { done: tasks.filter(x => x.done).length + house.filter(c => choreDoneOn(c, d)).length, total: tasks.length + house.length };
+  const { tasks, ...t } = dayTasks(d);
   const hs = habitsForToday(d);
   const h = { done: hs.filter(x => isChecked(x.id, d)).length, total: hs.length };
   const open = state.goals.filter(g => !goalProgress(g).reached && g.steps.length);
@@ -206,6 +221,7 @@ export default {
       </header>
 
       <div class="stack home-main">
+        ${started ? weekStrip() : ''}
         ${todayCard(n)}
         ${started ? todayList(n) : ''}
         ${waterCard()}
@@ -262,6 +278,7 @@ export default {
       const d = today();
       s.quoteOffset = { date: d, n: (s.quoteOffset.date === d ? s.quoteOffset.n : 0) + 1 };
     }),
+    'home-day': el => { openDay(el.dataset.d); location.hash = '#/tasks/daily'; },
     'mood-open': el => moodSheet(el.dataset.d),
     'home-habit': el => toggleHabit(el.dataset.id, today()),
     'home-toggle': el => update(s => { const t = s.tasks.find(x => x.id === el.dataset.id); if (t) t.done = !t.done; }),

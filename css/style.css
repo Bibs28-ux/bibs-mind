@@ -723,6 +723,36 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .trip-dot { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ffe1cf; }
 .trip-dot svg { width: 22px; height: 22px; fill: none; stroke: #b8285a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---------- Casă: camere ---------- */
+.rooms { display: flex; gap: 12px; margin: 14px -18px 0; padding: 2px 18px 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 18px; scrollbar-width: none; }
+.rooms::-webkit-scrollbar { display: none; }
+.rooms .room { flex: 0 0 min(42%, 172px); scroll-snap-align: start; }
+.room { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: 16px; border-radius: var(--r-lg); text-align: left; overflow-wrap: anywhere; transition: transform .13s ease-out; }
+.room:active { transform: scale(.97); }
+.room b { font-family: var(--serif); font-weight: 500; font-size: 18px; line-height: 1.25; margin-top: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.room .due { color: #9c5216; font-weight: 500; }
+.room .progress { margin: 8px 0 4px; }
+.room-pic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(120, 60, 90, .12); }
+.room-pic svg { width: 24px; height: 24px; fill: none; stroke: #7a2b4e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.room-head { display: grid; gap: 14px; justify-items: start; margin-top: 14px; }
+.room-head .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.room-head .progress { width: 100%; margin: 0; }
+.room-title { display: flex; align-items: center; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.room-title h2 { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.2; }
+
+/* ---------- Acasă: zilele săptămânii ---------- */
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 8px; border-radius: 24px; }
+.week-strip button { display: grid; justify-items: center; gap: 3px; padding: 8px 0 7px; min-height: 66px; border-radius: 18px; color: var(--ink-2); transition: transform .13s ease-out; }
+.week-strip button:active { transform: scale(.94); }
+.week-strip span { font-size: 12px; }
+.week-strip b { font-weight: 500; font-size: 17px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.week-strip i { height: 8px; }
+.week-strip i.some::before { content: ""; display: block; width: 6px; height: 6px; margin-top: 1px; border-radius: 50%; background: #d9487a; }
+.week-strip i.all::before { content: ""; display: block; width: 9px; height: 5px; border: 2px solid #b8285a; border-top: 0; border-right: 0; transform: rotate(-45deg); }
+.week-strip .now { background: #1f1a22; color: #fff; }
+.week-strip .now i.some::before { background: #ff9dbd; }
+.week-strip .now i.all::before { border-color: #ff9dbd; }
+
 /* ---------- Laptop: menu on the left, cards in two columns ---------- */
 @media (min-width: 1000px) {
   body { padding-left: 248px; }
@@ -741,6 +771,7 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
   .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
   .cols > div > :first-child { margin-top: 0 !important; }
   .segmented { max-width: 620px; }
+  .rooms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0 0; padding: 0; overflow: visible; }
   .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ticket-wrap { margin-bottom: 20px; }
   .notes-page { grid-template-columns: 360px minmax(0, 1fr); gap: 20px; }

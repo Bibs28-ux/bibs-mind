@@ -1,6 +1,6 @@
 // Recurring chores (weekly, monthly, every N days): the "Casă" tab inside Taskuri.
 import { state, update } from '../store.js';
-import { esc, uid, today, addDays, daysBetween, shortDate, toast, openSheet, closeSheet, formData } from '../ui.js';
+import { esc, uid, today, addDays, daysBetween, shortDate, icon, toast, openSheet, closeSheet, formData } from '../ui.js';
 import { ROOMS } from '../data/lists.js';
 import { icsText, icsDate, icsStamp, openIcsFile } from '../ics.js';
 import { lensDue } from './lenses.js';
@@ -87,8 +87,45 @@ function group(title, list) {
 
 const sortKey = c => (daysLeft(c) === null ? -9999 : daysLeft(c));
 
+/* ---------- Rooms ---------- */
+const HOUSE = '<path d="M4 11.5 12 4.5l8 7M6 10v9.5h12V10M10 19.5v-5h4v5"/>';
+const ROOM_LOOK = {
+  'Bucătărie': ['piersica', '<path d="M4 10.5h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2.5 10.5h19M9 7.5c0-1.5 1-1.5 1-3M14 7.5c0-1.5 1-1.5 1-3"/>'],
+  'Baie': ['cer', '<path d="M3 12.5h18v1.5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM5.5 12.5V6.5a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2"/>'],
+  'Dormitor': ['lila', '<path d="M3.5 18.5v-5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v5M3.5 16h17M6 11.5V7.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/>'],
+  'Living': ['roz', '<path d="M6 11V8a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 18 8v3M3.5 12.5a1.8 1.8 0 0 1 3.5 0V14h10v-1.5a1.8 1.8 0 0 1 3.5 0v5h-17zM6 17.5v2M18 17.5v2"/>'],
+  'Sufragerie': ['unt', '<path d="M3.5 9.5h17M6 9.5 5 19.5M18 9.5l1 10M12 9.5v6M9 15.5h6"/>'],
+  'Spălătorie': ['cer', '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><circle cx="12" cy="13" r="4"/><path d="M8 6.5h.01M11 6.5h5"/>'],
+  'Animale': ['menta', '<circle cx="7" cy="11" r="1.5"/><circle cx="10" cy="7" r="1.5"/><circle cx="14" cy="7" r="1.5"/><circle cx="17" cy="11" r="1.5"/><path d="M12 11.5c-2.5 0-4.5 2.5-4.5 4.5 0 1.5 1 2.5 2.3 2.5.9 0 1.4-.5 2.2-.5s1.3.5 2.2.5c1.3 0 2.3-1 2.3-2.5 0-2-2-4.5-4.5-4.5z"/>'],
+  'Mașină': ['menta', '<path d="M4 16.5v-4l2-5.5a2 2 0 0 1 1.9-1.5h8.2A2 2 0 0 1 18 7l2 5.5v4zM4 12.5h16M6 16.5v2M18 16.5v2"/>'],
+  'Toată casa': ['roz', HOUSE],
+};
+function roomInfo(r) {
+  const list = state.chores.filter(c => c.room === r), due = list.filter(isDue).length;
+  const pct = list.length ? Math.round((list.length - due) / list.length * 100) : 0;
+  const [color, path] = ROOM_LOOK[r] || ['unt', HOUSE];
+  return { due, pct, text: !list.length ? 'nicio treabă' : due ? `${due} de făcut` : 'totul e la zi', count: `${list.length - due} din ${list.length} la zi`,
+    pic: `<span class="room-pic n-${color}" aria-hidden="true"><svg viewBox="0 0 24 24">${path}</svg></span>`,
+    bar: `<span class="progress slide" aria-hidden="true"><i style="transform:translateX(${pct - 100}%)"></i></span>` };
+}
+function roomCards(rooms) {
+  return `<div class="rooms">${rooms.map(r => {
+    const x = roomInfo(r);
+    return `<button class="glass room" data-act="chore-room" data-r="${esc(r)}">
+      ${x.pic}<b>${esc(r)}</b><span class="small ${x.due ? 'due' : 'muted'}">${x.text}</span>${x.bar}<span class="muted small">${x.count}</span></button>`;
+  }).join('')}</div>`;
+}
+function roomHead(r) {
+  const x = roomInfo(r);
+  return `<section class="glass card room-head">
+    <button class="btn small soft" data-act="chore-room" data-r="Toate">${icon.left} Toate camerele</button>
+    <div class="room-title">${x.pic}<div><h2>${esc(r)}</h2><span class="muted small">${x.count}</span></div></div>
+    ${x.bar}
+  </section>`;
+}
+
 export function render() {
-  const rooms = ['Toate', ...ROOMS.filter(r => state.chores.some(c => c.room === r)),
+  const rooms = [...ROOMS.filter(r => state.chores.some(c => c.room === r)),
     ...new Set(state.chores.map(c => c.room).filter(r => !ROOMS.includes(r)))];
   const list = state.chores.filter(c => room === 'Toate' || c.room === room).sort((a, b) => sortKey(a) - sortKey(b) || a.name.localeCompare(b.name, 'ro'));
   const now = list.filter(isDue);
@@ -118,11 +155,9 @@ export function render() {
       </div>
     </section>` : ''}
 
-    <div class="chips" style="margin-top:14px">
-      ${rooms.map(r => `<button class="chip ${r === room ? 'on' : ''}" data-act="chore-room" data-r="${esc(r)}">${esc(r)}</button>`).join('')}
-    </div>
+    ${room !== 'Toate' ? roomHead(room) : rooms.length ? roomCards(rooms) : ''}
 
-    <button class="btn block soft" style="margin-top:12px" data-act="chore-new">＋ Adaugă o treabă</button>
+    <button class="btn block soft" style="margin-top:${room === 'Toate' ? 0 : 12}px" data-act="chore-new">＋ Adaugă o treabă${room === 'Toate' ? '' : ' aici'}</button>
 
     ${group('De făcut', now)}
     ${group('În curând', soon)}
@@ -210,7 +245,14 @@ function editChore(c) {
 }
 
 export const actions = {
-  'chore-room': el => { room = el.dataset.r; update(() => {}); },
+  'chore-room': el => {
+    const back = room;
+    room = el.dataset.r;
+    update(() => {});
+    const next = document.querySelector(room === 'Toate' ? `.room[data-r="${CSS.escape(back)}"]` : '.room-head .btn');
+    next?.focus({ preventScroll: true });
+    next?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  },
   'chore-new': () => editChore(null),
   'chore-edit': el => editChore(state.chores.find(c => c.id === el.dataset.id)),
   'chore-done': el => update(s => {
