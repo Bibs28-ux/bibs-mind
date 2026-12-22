@@ -13,6 +13,9 @@ import bani from './views/money.js';
 import { seedFinance } from './data/finance.js';
 import * as sync from './sync.js';
 import { initImages } from './images.js';
+import { playIntro } from './intro.js';
+
+playIntro(today());
 
 const views = { home, vision, tasks, health, kitchen, bani };
 const root = document.getElementById('view');

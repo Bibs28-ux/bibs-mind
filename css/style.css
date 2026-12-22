@@ -566,6 +566,24 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .review-form legend { font-size: 14px; color: var(--ink-2); margin-bottom: 6px; padding: 0; }
 .month-text { margin-top: 12px; min-height: 200px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
 
+/* ---------- Daily intro ---------- */
+.intro { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 20% 15%, #ffd9c9, transparent 55%), radial-gradient(circle at 85% 40%, #f7c3da, transparent 55%), radial-gradient(circle at 30% 95%, #dccbff, transparent 60%), #fdf3f1;
+  animation: intro-out .3s ease-in 1.2s both; }
+.intro > * { grid-area: 1 / 1; }
+.intro-orb { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0%, #f8c4dd 28%, #d9b8f5 58%, #ffb8a0 85%); filter: blur(6px);
+  animation: intro-orb .7s cubic-bezier(.22, 1, .36, 1) .35s both; }
+.intro-word { font-family: var(--serif); font-size: 26px; color: var(--ink); white-space: nowrap;
+  animation: intro-word .6s cubic-bezier(.55, 0, .75, .2) calc(.08s + var(--i) * .05s) both; }
+.intro-year { font-family: var(--serif); font-weight: 400; font-size: 64px; letter-spacing: -.02em; color: var(--ink); position: relative;
+  animation: intro-year .45s cubic-bezier(.22, 1, .36, 1) .7s both; }
+@keyframes intro-word {
+  from { transform: translate(calc(var(--x) * min(30vw, 160px)), calc(var(--y) * min(24vh, 170px))); opacity: 1; }
+  to { transform: translate(0, 0) scale(.3); opacity: 0; } }
+@keyframes intro-orb { from { transform: scale(.55); opacity: .5; } 60% { transform: scale(1.12); } to { transform: scale(1); opacity: 1; } }
+@keyframes intro-year { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+@keyframes intro-out { to { opacity: 0; } }
+
 /* ---------- Laptop: menu on the left, cards in two columns ---------- */
 @media (min-width: 1000px) {
   body { padding-left: 248px; }
