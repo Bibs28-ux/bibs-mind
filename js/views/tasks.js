@@ -2,6 +2,7 @@ import { state, update } from '../store.js';
 import { esc, uid, today, addDays, parseISO, weekStart, shortDate, MONTHS, DAYS_SHORT, cap, icon, formData } from '../ui.js';
 import * as pomo from '../pomodoro.js';
 import * as chores from './chores.js';
+import * as habits from './habits.js';
 
 let day = today();
 let week = weekStart();
@@ -127,13 +128,14 @@ export default {
     const tab = sub || 'daily';
     return `
       <header class="topbar"><div><h1 class="page-title">Taskuri</h1></div></header>
-      <nav class="segmented tasks-tabs">
+      <nav class="segmented tasks-tabs five">
         <a href="#/tasks/daily" class="${tab === 'daily' ? 'on' : ''}">Zilnic</a>
+        <a href="#/tasks/obiceiuri" class="${tab === 'obiceiuri' ? 'on' : ''}">Obiceiuri</a>
         <a href="#/tasks/weekly" class="${tab === 'weekly' ? 'on' : ''}">Săptămânal</a>
         <a href="#/tasks/casa" class="${tab === 'casa' ? 'on' : ''}">Casă</a>
         <a href="#/tasks/focus" class="${tab === 'focus' ? 'on' : ''}">Focus</a>
       </nav>
-      ${tab === 'weekly' ? weekly() : tab === 'casa' ? chores.render() : tab === 'focus' ? focus() : daily()}`;
+      ${tab === 'obiceiuri' ? habits.render() : tab === 'weekly' ? weekly() : tab === 'casa' ? chores.render() : tab === 'focus' ? focus() : daily()}`;
   },
 
   after(root) {
@@ -143,6 +145,7 @@ export default {
 
   actions: {
     ...chores.actions,
+    ...habits.actions,
     'add-task': form => {
       const text = formData(form).text.trim();
       if (!text) return;

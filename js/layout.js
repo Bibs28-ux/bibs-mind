@@ -11,6 +11,7 @@ const RIGHT = {
   'tasks/weekly': from(1),
   'tasks/casa': are('.card-title, .list'),
   'tasks/focus': are('.stats, details'),
+  'tasks/obiceiuri': are('.year-card'),
   'health/sleep': are('.group-label, .list'),
   'health/cycle': el => !el.matches('.wheel, .period-row'),
   'health/moods': from(2),

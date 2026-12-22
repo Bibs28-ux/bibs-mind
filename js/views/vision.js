@@ -1,6 +1,8 @@
 import { state, update } from '../store.js';
 import { imageUrl, putImage } from '../images.js';
 import { esc, uid, openSheet, closeSheet, formData, readImage, toast, icon } from '../ui.js';
+import { AREAS } from '../areas.js';
+import * as goals from './goals.js';
 
 const STATUS = {
   planned: 'Intenție',
@@ -9,7 +11,7 @@ const STATUS = {
   missed: 'Neatins',
   carried: 'Mutat în anul următor',
 };
-const CATEGORIES = ['Carieră', 'Studiu', 'Sănătate', 'Relații', 'Bani', 'Călătorii', 'Creștere', 'Casă'];
+const CATEGORIES = AREAS;
 
 let year = 2027;
 const board = () => state.vision.boards.find(b => b.year === year) || { year, retro: false };
@@ -91,7 +93,19 @@ function cardSheet(card) {
 }
 
 export default {
-  render() {
+  render(sub) {
+    const tabs = `
+      <nav class="segmented">
+        <a href="#/vision" class="${!sub ? 'on' : ''}">Board 2027</a>
+        <a href="#/vision/goals" class="${sub === 'goals' ? 'on' : ''}">Obiective</a>
+        <a href="#/vision/2026" class="${sub === '2026' ? 'on' : ''}">2026</a>
+      </nav>`;
+    if (sub === 'goals') return `
+      <header class="topbar">
+        <div><h1 class="page-title">Obiective</h1><p class="page-sub">Pașii spre visele din 2027</p></div>
+        <button class="icon-btn" data-act="goal-new" aria-label="Obiectiv nou">${icon.plus}</button>
+      </header>${tabs}${goals.render()}`;
+    year = sub === '2026' ? 2026 : 2027;
     const b = board();
     const cards = cardsOf(year);
     const achieved = cards.filter(c => c.status === 'achieved').length;
@@ -104,9 +118,7 @@ export default {
         <button class="icon-btn" data-act="add" aria-label="Adaugă card">${icon.plus}</button>
       </header>
 
-      <div class="segmented">
-        ${[2027, 2026].map(y => `<button class="${y === year ? 'on' : ''}" data-act="year" data-y="${y}">${y}</button>`).join('')}
-      </div>
+      ${tabs}
 
       ${b.retro ? `
         <div class="glass summary">
@@ -127,7 +139,7 @@ export default {
   },
 
   actions: {
-    year: el => { year = +el.dataset.y; update(() => {}); },
+    ...goals.actions,
     add: () => cardSheet(null),
     edit: el => cardSheet(state.vision.cards.find(c => c.id === el.dataset.id)),
   },
