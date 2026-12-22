@@ -514,6 +514,47 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .water-btns .icon-btn { font-size: 22px; }
 .water-btns .icon-btn:disabled { opacity: .35; }
 
+/* ---------- Vision › Anul ---------- */
+.feel-card { display: grid; justify-items: center; gap: 10px; padding: 26px 22px 20px; text-align: center; border-radius: var(--r-xl); border: 1px solid var(--line); box-shadow: var(--shadow);
+  background: radial-gradient(circle at 15% 15%, rgba(255,211,196,.95), transparent 55%), radial-gradient(circle at 90% 30%, rgba(246,165,198,.75), transparent 55%), radial-gradient(circle at 40% 100%, rgba(217,198,255,.9), transparent 60%), #fff6f3; }
+.feel-words { font-family: var(--serif); font-size: 30px; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+.feel-words i { font-style: normal; color: rgba(74,66,80,.45); }
+.feel-empty { font-family: var(--serif); font-size: 21px; line-height: 1.3; }
+.link-btn.center { justify-self: center; }
+.feel-card .link-btn { justify-self: center; }
+.wheel-card, .collage-card, .letter-card { margin-top: 14px; }
+.life-wheel { display: block; width: min(300px, 100%); margin: 8px auto 0; }
+.wheel-card.enter .wedges { transform-origin: 150px 150px; animation: wheel-in .9s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes wheel-in { from { transform: scale(.2); opacity: 0; } }
+.wheel-key { text-align: center; margin-top: 4px; }
+.wl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-top: 12px; }
+.wl-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; font-size: 14px; padding: 6px 2px; border-bottom: 1px solid rgba(216,183,201,.35); }
+.wl-row i { width: 9px; height: 9px; border-radius: 50%; }
+.wl-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wl-row b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.wl-row em { font-style: normal; font-size: 12px; min-width: 24px; text-align: center; padding: 1px 5px; border-radius: 99px; background: rgba(255,255,255,.7); color: var(--muted); font-variant-numeric: tabular-nums; }
+.wl-row em.up { color: #23633f; background: #e3f5ea; }
+.wl-row em.down { color: #8a4b18; background: #fdeee2; }
+.rate-form { gap: 4px !important; }
+.rate-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 28px; align-items: center; gap: 10px; min-height: 46px; }
+.rate-row span { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.rate-row i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.rate-row input { width: 100%; accent-color: #c2187a; height: 30px; }
+.rate-row output { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.rate-form .btn { margin-top: 12px; }
+.collage-preview { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin: 14px 0; }
+.collage-preview span { aspect-ratio: 3 / 4; border-radius: 8px; background-size: cover; background-position: center; }
+.collage-card .btn:disabled { opacity: .5; }
+.letter { width: 100%; text-align: left; }
+.letter.ready { background: #fff; border-color: #f3a6c2; }
+.env { position: relative; width: 34px; height: 24px; flex: none; border-radius: 5px; background: #f6dfe8; border: 1.5px solid #d8a8bd; overflow: hidden; }
+.env::before { content: ""; position: absolute; left: 50%; top: -14px; width: 24px; height: 24px; margin-left: -12px; transform: rotate(45deg); border: 1.5px solid #d8a8bd; background: #fbeaf0; }
+.env.sealed::after { content: ""; position: absolute; left: 50%; top: 9px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #c2187a; }
+.env.opened { background: #fff; }
+.letter-text { min-height: 220px; font-family: var(--serif); font-size: 17px; line-height: 1.5; }
+.letter-read { font-family: var(--serif); font-size: 18px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; padding-bottom: 8px; }
+.letter-ready .env { margin-right: 4px; }
+
 /* ---------- Laptop: menu on the left, cards in two columns ---------- */
 @media (min-width: 1000px) {
   body { padding-left: 248px; }

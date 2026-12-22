@@ -40,6 +40,20 @@ export function imageUrl(ref) {
   return '';
 }
 
+/** The picture itself, waiting for it if it is still on its way (used to draw the collage). */
+export async function imageData(ref) {
+  if (!ref) return '';
+  if (!isRef(ref)) return ref;
+  const id = ref.slice(4);
+  if (mem.has(id)) return mem.get(id);
+  try {
+    let data = await run('img', 'readonly', s => s.get(id));
+    if (!data && sync.signedIn()) data = (await sync.authed(`/rest/v1/images?id=eq.${encodeURIComponent(id)}&select=data`))?.[0]?.data;
+    if (data) mem.set(id, data);
+    return data || '';
+  } catch { return ''; }
+}
+
 /** Store a picture and give back the reference to keep on the card. */
 export async function putImage(dataUrl) {
   const id = uid();

@@ -11,6 +11,7 @@ import { moodCard, moodSheet } from '../moods.js';
 import { habitsForToday, isChecked, toggleHabit } from './habits.js';
 import { goalProgress } from './goals.js';
 import { areaColor } from '../areas.js';
+import { readyLetters } from './year.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const GLASS = 250;   // ml added or taken away with one tap
@@ -208,6 +209,8 @@ export default {
         ${waterCard()}
       </div>
       <div class="stack home-side" style="margin-top:14px">
+        ${readyLetters().length ? `<a class="glass card row letter-ready" href="#/vision/anul"><span class="env" aria-hidden="true"></span>
+          <span style="flex:1;min-width:0"><span class="card-title">Scrisoare către mine</span><br><b style="font-weight:500">A sosit ziua în care s-o deschizi</b></span><span class="chev">${icon.right}</span></a>` : ''}
         ${moodCard(d)}
         <article class="glass quote-card">
           <div class="card-title">Citatul zilei</div>

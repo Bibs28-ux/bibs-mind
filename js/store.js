@@ -20,7 +20,10 @@ const defaults = () => ({
   goals: [],                       // { id, title, area, why, cardId, steps: [{ id, text, done }], createdAt }
   habits: [],                      // { id, name, area, perWeek (1–7), goalId, since (week it started), createdAt }
   habitChecks: {},
-  water: { goal: 2000, days: {} },   // days: { 'YYYY-MM-DD': ml }                 // { 'YYYY-MM-DD': { habitId: true } }: objects per day, so ticks merge one by one
+  water: { goal: 2000, days: {} },
+  feelWords: [],                   // [{ id, text }]: how 2027 should feel
+  lifeWheel: {},                   // { 'YYYY-MM': { 'Carieră': 7, … } }: her own 1–10 per area, once a month
+  letters: [],                     // { id, text, written, openOn, opened }: sealed in the app until openOn   // days: { 'YYYY-MM-DD': ml }                 // { 'YYYY-MM-DD': { habitId: true } }: objects per day, so ticks merge one by one
   tasks: [],                       // { id, scope: 'day'|'week', key: date or week id, text, done, createdAt }
   pomodoro: {
     settings: { work: 25, short: 5, long: 15, every: 4 },

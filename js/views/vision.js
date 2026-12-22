@@ -3,6 +3,7 @@ import { imageUrl, putImage } from '../images.js';
 import { esc, uid, openSheet, closeSheet, formData, readImage, toast, icon } from '../ui.js';
 import { AREAS } from '../areas.js';
 import * as goals from './goals.js';
+import * as yearPage from './year.js';
 
 const STATUS = {
   planned: 'Intenție',
@@ -51,7 +52,7 @@ function cardSheet(card) {
       const f = input.files[0];
       if (!f) return;
       try {
-        picked = await readImage(f);
+        picked = await readImage(f, 1600, 0.82);
         const lab = input.closest('.img-pick');
         lab.classList.remove('g0');
         lab.style.backgroundImage = `url(${picked})`;
@@ -96,8 +97,9 @@ export default {
   render(sub) {
     const tabs = `
       <nav class="segmented">
-        <a href="#/vision" class="${!sub ? 'on' : ''}">Board 2027</a>
+        <a href="#/vision" class="${!sub ? 'on' : ''}">Board</a>
         <a href="#/vision/goals" class="${sub === 'goals' ? 'on' : ''}">Obiective</a>
+        <a href="#/vision/anul" class="${sub === 'anul' ? 'on' : ''}">Anul</a>
         <a href="#/vision/2026" class="${sub === '2026' ? 'on' : ''}">2026</a>
       </nav>`;
     if (sub === 'goals') return `
@@ -105,6 +107,10 @@ export default {
         <div><h1 class="page-title">Obiective</h1><p class="page-sub">Pașii spre visele din 2027</p></div>
         <button class="icon-btn" data-act="goal-new" aria-label="Obiectiv nou">${icon.plus}</button>
       </header>${tabs}${goals.render()}`;
+    if (sub === 'anul') return `
+      <header class="topbar">
+        <div><h1 class="page-title">Anul 2027</h1><p class="page-sub">Cum vreau să se simtă și cum stau</p></div>
+      </header>${tabs}${yearPage.render()}`;
     year = sub === '2026' ? 2026 : 2027;
     const b = board();
     const cards = cardsOf(year);
@@ -138,8 +144,14 @@ export default {
       </div>`;
   },
 
+  /** The wheel grows in only when the page is opened, not after every change. */
+  after(root, sub, entering) {
+    if (entering && sub === 'anul' && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.querySelector('.wheel-card')?.classList.add('enter');
+  },
+
   actions: {
     ...goals.actions,
+    ...yearPage.actions,
     add: () => cardSheet(null),
     edit: el => cardSheet(state.vision.cards.find(c => c.id === el.dataset.id)),
   },
