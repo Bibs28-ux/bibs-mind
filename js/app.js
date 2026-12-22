@@ -12,6 +12,7 @@ import kitchen from './views/kitchen.js';
 import bani from './views/money.js';
 import provocari from './views/challenges.js';
 import notite from './views/notes.js';
+import proiecte from './views/projects.js';
 import { seedFinance } from './data/finance.js';
 import * as sync from './sync.js';
 import { initImages } from './images.js';
@@ -20,7 +21,7 @@ import { markNav } from './nav.js';
 
 playIntro(today());
 
-const views = { home, vision, tasks, health, kitchen, bani, provocari, notite };
+const views = { home, vision, tasks, health, kitchen, bani, provocari, notite, proiecte };
 const root = document.getElementById('view');
 let current = home;
 let lastRoute = '';

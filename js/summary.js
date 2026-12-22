@@ -5,9 +5,10 @@ import { MONTHS, addDays, weekStart, parseISO, today } from './ui.js';
 import { AREAS } from './areas.js';
 import { moodsOn, moodOf } from './moods.js';
 import { goalProgress } from './views/goals.js';
+import { statusName } from './views/projects.js';
 
 export const PARTS = [
-  ['goals', 'Obiective', true], ['habits', 'Obiceiuri', true], ['challenges', 'Provocări', true], ['tasks', 'Taskuri', true],
+  ['goals', 'Obiective', true], ['habits', 'Obiceiuri', true], ['challenges', 'Provocări', true], ['projects', 'Proiecte', true], ['tasks', 'Taskuri', true],
   ['wheel', 'Roata vieții', true], ['reviews', 'Review-urile săptămânale', true],
   ['moods', 'Stări', true], ['sleep', 'Somn', true], ['water', 'Apă', true],
   ['cycle', 'Ciclu', false], ['money', 'Bani', false], ['journal', 'Jurnal', false],
@@ -37,6 +38,9 @@ const BUILD = {
       const on = ds.filter(d => d >= c.start && d < addDays(c.start, c.days) && d <= today());
       return on.length && `- ${c.name}: ${zile(on.filter(d => state.challengeDays[d]?.[c.id]).length)} din ${on.length} în luna asta`;
     }).filter(Boolean).join('\n');
+  },
+  projects() {
+    return state.projects.map(p => `- ${p.title}: ${p.pct}%, ${statusName(p).toLowerCase()}`).join('\n');
   },
   tasks(mk) {
     const ts = state.tasks.filter(t => t.scope === 'day' && inMonth(t.key, mk));

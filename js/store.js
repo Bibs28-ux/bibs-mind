@@ -23,6 +23,7 @@ const defaults = () => ({
   challenges: [],                  // { id, name, note, days (length), start, icon, createdAt }
   challengeDays: {},               // { 'YYYY-MM-DD': { challengeId: true } }: like habitChecks
   notes: [],                       // { id, title, text, color, pin, createdAt }
+  projects: [],                    // { id, title, note, area, pct (0–100, gives the status), image, createdAt }
   water: { goal: 2000, days: {} }, // days: { 'YYYY-MM-DD': ml }
   feelWords: [],                   // [{ id, text }]: how 2027 should feel
   lifeWheel: {},                   // { 'YYYY-MM': { 'Carieră': 7, … } }: her own 1–10 per area, once a month

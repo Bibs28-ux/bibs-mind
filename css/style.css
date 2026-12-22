@@ -652,6 +652,25 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .note-colors label:has(input:checked) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
 .note-colors label:has(input:focus-visible) { outline: 2px solid var(--rose); outline-offset: 5px; }
 
+/* ---------- Proiecte ---------- */
+.project-filter { margin: 0 -18px 14px; padding: 2px 18px; }
+.project-filter .chip { min-height: 44px; }
+.project { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); }
+.project-open { display: grid; grid-template-columns: minmax(0, 1fr); text-align: left; min-width: 0; }
+.project-img { display: block; height: 150px; background-size: cover; background-position: center; position: relative; }
+.project-img .badge { position: absolute; top: 12px; left: 12px; font-size: 12px; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); }
+.project-txt { display: grid; gap: 6px; padding: 16px 20px 0; overflow-wrap: anywhere; font-size: 14px; }
+.project-txt b { font-family: var(--serif); font-weight: 500; font-size: 21px; line-height: 1.2; }
+.project-foot { display: grid; gap: 10px; padding: 14px 20px 20px; }
+.project-foot .small b { font-weight: 500; font-size: 15px; font-variant-numeric: tabular-nums; }
+.project-minus { width: 46px; padding: 0; font-size: 20px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.progress.slide { background: rgba(120, 60, 90, .12); }
+.progress.slide i { width: 100%; }
+.slider { width: 100%; height: 44px; margin: 0; accent-color: #c2187a; }
+.photo-field { display: grid; justify-items: start; gap: 8px; }
+.photo-field .img-pick { width: 100%; }
+
 /* ---------- Laptop: menu on the left, cards in two columns ---------- */
 @media (min-width: 1000px) {
   body { padding-left: 248px; }
