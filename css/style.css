@@ -470,6 +470,50 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .yw-legend i.l0 { background: rgba(255,255,255,.8); border: 1px solid rgba(216,183,201,.55); }
 .yw-legend span:first-child { margin-right: 4px; } .yw-legend span:last-child { margin-left: 4px; }
 
+/* ---------- Home: today ---------- */
+.today-card { padding: 22px 20px 20px; position: relative; overflow: hidden; }
+.today-head { text-align: center; }
+.today-head .greeting { font-size: 28px; overflow-wrap: anywhere; }
+.today-head .date { color: var(--muted); margin-top: 4px; font-size: 15px; }
+.today-body { display: grid; justify-items: center; gap: 16px; margin-top: 16px; }
+.rings-wrap { position: relative; width: min(220px, 62vw); aspect-ratio: 1; display: grid; place-items: center; }
+.rings { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orb.small { width: 46%; height: 46%; margin: 0; position: absolute; opacity: .9; }
+.today-card.empty .orb.small { position: relative; width: 120px; height: 120px; margin: 14px auto 6px; }
+.rings-mid { position: relative; display: grid; justify-items: center; }
+.rings-mid b { font-size: 34px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1; }
+.rings-mid span { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+.today-card.enter .ring-fg { animation: ring-in 1s cubic-bezier(.22, 1, .36, 1) both; }
+.today-card.enter .ring-fg:nth-of-type(4) { animation-delay: .08s; }
+.today-card.enter .ring-fg:nth-of-type(6) { animation-delay: .16s; }
+@keyframes ring-in { from { stroke-dashoffset: var(--len); } }
+.legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.legend-row { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--r-md); background: rgba(255,255,255,.55); border: 1px solid var(--line); text-align: center; }
+.legend-row i { width: 10px; height: 10px; border-radius: 50%; }
+.legend-row span { font-size: 12.5px; color: var(--ink-2); }
+.legend-row b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.today-card.empty { display: grid; gap: 8px; text-align: center; }
+.today-card.empty .lead { font-family: var(--serif); font-size: 22px; line-height: 1.3; }
+.today-card.empty .btn { margin-top: 8px; }
+.today-list .group-label:first-child { margin-top: 4px; }
+.today-list .add-row { margin-top: 6px; }
+.adot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.more-link { display: block; text-align: center; padding: 12px; font-size: 14px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+.water-card { display: flex; gap: 18px; align-items: center; padding: 18px 20px; }
+.glass-jar { position: relative; width: 84px; height: 112px; flex: none; border-radius: 22px 22px 28px 28px; overflow: hidden; background: rgba(255,255,255,.55); border: 1.5px solid rgba(159,211,245,.7); isolation: isolate; }
+.water-fill { position: absolute; inset: 0; top: 6px; background: linear-gradient(180deg, #a9dcf7 0%, #6fb6e8 100%); will-change: transform; }
+.wave { position: absolute; left: 0; top: -9px; width: 200%; height: 10px; fill: #a9dcf7; animation: wave 5s linear infinite; }
+@keyframes wave { to { transform: translateX(-50%); } }
+.water-fill[data-pct="0"] .wave { visibility: hidden; }
+.water-info { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.water-ml { font-size: 15px; color: var(--muted); }
+.water-ml b { font-size: 32px; font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
+.link-btn { justify-self: start; font-size: 14px; color: var(--ink-2); text-decoration: underline; text-decoration-color: rgba(74,66,80,.35); text-underline-offset: 3px; padding: 4px 0; }
+.water-btns { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+.water-btns .icon-btn { font-size: 22px; }
+.water-btns .icon-btn:disabled { opacity: .35; }
+
 /* ---------- Laptop: menu on the left, cards in two columns ---------- */
 @media (min-width: 1000px) {
   body { padding-left: 248px; }

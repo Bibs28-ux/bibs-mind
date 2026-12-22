@@ -72,7 +72,7 @@ function render() {
   root.innerHTML = current.render(r.sub, r.params);
   restore?.();
   twoColumns(root, r.name, r.sub);
-  current.after?.(root, r.sub);
+  current.after?.(root, r.sub, key !== lastRoute);
   window.scrollTo(0, scrollY);
   lastRoute = key;
 

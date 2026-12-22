@@ -1,5 +1,5 @@
 // Offline cache: the app works without internet once opened.
-const CACHE = 'aura-v24';
+const CACHE = 'aura-v25';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/store.js', 'js/ui.js', 'js/pomodoro.js', 'js/sync.js', 'js/sync-config.js', 'js/merge.js', 'js/ids.js', 'js/images.js', 'js/moods.js', 'js/wheel.js', 'js/ics.js', 'js/layout.js', 'js/areas.js',
   'js/data/quotes.js', 'js/data/lists.js', 'js/data/finance.js',
   'js/views/home.js', 'js/views/vision.js', 'js/views/tasks.js', 'js/views/health.js', 'js/views/kitchen.js', 'js/views/chores.js', 'js/views/lenses.js', 'js/views/goals.js', 'js/views/habits.js', 'js/views/money.js',
