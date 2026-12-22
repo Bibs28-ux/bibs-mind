@@ -127,15 +127,22 @@ h1, h2, h3, p { margin: 0; }
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + var(--safe-b)); z-index: 20;
   width: min(520px, calc(100% - 24px)); height: var(--tabbar-h);
-  display: flex; justify-content: space-around; align-items: center; padding: 0 6px;
+  display: flex;
   border-radius: 28px; background: rgba(255, 255, 255, .62); border: 1px solid var(--line);
   -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); transform: translateX(-50%) translateZ(0);
   box-shadow: 0 16px 40px -16px rgba(120, 60, 90, .35);
 }
-.tabbar a { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 0; font-size: 11px; color: var(--muted); border-radius: 20px; transition: color .2s; }
+/* The menu swipes sideways; the soft edges and the half-visible button show there is more. */
+.tab-scroll { flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 14px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: inherit;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, transparent, #000 18px calc(100% - 18px), transparent); }
+.tab-scroll::-webkit-scrollbar { display: none; }
+.tab-group { flex: none; display: flex; }
+.tab-group + .tab-group { margin-left: 9px; padding-left: 9px; background: linear-gradient(rgba(120, 60, 90, .2), rgba(120, 60, 90, .2)) left center / 1px 34px no-repeat; }
+.tab-head { display: none; }
+.tabbar a { flex: none; min-width: clamp(62px, calc((min(100vw, 544px) - 52px) / 4.6), 84px); display: grid; justify-items: center; gap: 3px; padding: 8px 3px; font-size: 11px; color: var(--muted); border-radius: 20px; transition: color .2s; }
 .tabbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar a.on { color: var(--ink); }
-.tabbar a.on svg { stroke: url(#none); stroke: #d23a7a; }
+.tabbar a.on svg { stroke: #d23a7a; }
 
 /* ---------- Home ---------- */
 .hero { position: relative; display: grid; justify-items: center; text-align: center; padding: 10px 0 8px; }
@@ -375,7 +382,6 @@ button.d { width: 100%; padding: 0; border: 0; background: none; color: inherit;
 }
 
 /* ---------- Bani ---------- */
-.tabbar a { font-size: 10.5px; }
 .fin-big { font-size: 42px; font-weight: 300; line-height: 1.1; margin: 4px 0 6px; letter-spacing: -.01em; }
 .fin-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); }
 .fin-sum span { display: block; font-size: 12px; color: #a59ca8; }
@@ -588,9 +594,14 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 @media (min-width: 1000px) {
   body { padding-left: 248px; }
   .view { max-width: 1160px; padding: 32px 36px 56px; }
-  .tabbar { left: 20px; top: 20px; bottom: 20px; width: 208px; height: auto; transform: none; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px; padding: 26px 14px; }
-  .tabbar::before { content: "Bib's mind"; font-family: var(--serif); font-size: 25px; padding: 0 12px 20px; }
-  .tabbar a { flex: none; display: flex; align-items: center; gap: 13px; padding: 12px; font-size: 16px; border-radius: 16px; }
+  .tabbar { left: 20px; top: 20px; bottom: 20px; width: 208px; height: auto; transform: none; flex-direction: column; padding: 26px 0 0; }
+  .tabbar::before { content: "Bib's mind"; font-family: var(--serif); font-size: 25px; padding: 0 26px 12px; }
+  .tab-scroll { display: block; min-height: 0; overflow: hidden auto; padding: 6px 14px 20px; border-radius: 0 0 28px 28px;
+    -webkit-mask-image: linear-gradient(transparent, #000 10px calc(100% - 24px), transparent); mask-image: linear-gradient(transparent, #000 10px calc(100% - 24px), transparent); }
+  .tab-group { display: grid; gap: 2px; }
+  .tab-group + .tab-group { margin: 14px 0 0; padding: 0; background: none; }
+  .tab-head { display: block; padding: 0 12px 4px; font-size: 12.5px; color: var(--muted); }
+  .tabbar a { flex: none; display: flex; align-items: center; gap: 13px; padding: 9px 12px; font-size: 15.5px; border-radius: 14px; }
   .tabbar a.on { background: #fff; font-weight: 500; box-shadow: 0 4px 14px -6px rgba(0,0,0,.18); }
   .toast { left: calc(50% + 124px); bottom: 32px; }
 

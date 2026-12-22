@@ -14,6 +14,7 @@ import { seedFinance } from './data/finance.js';
 import * as sync from './sync.js';
 import { initImages } from './images.js';
 import { playIntro } from './intro.js';
+import { markNav } from './nav.js';
 
 playIntro(today());
 
@@ -77,9 +78,9 @@ function render() {
   twoColumns(root, r.name, r.sub);
   current.after?.(root, r.sub, key !== lastRoute);
   window.scrollTo(0, scrollY);
+  markNav(r.name, r.sub, key !== lastRoute, !lastRoute);
   lastRoute = key;
 
-  document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === r.name));
   pomo.tick();
 }
 
@@ -107,12 +108,6 @@ for (const host of [root, document.getElementById('sheet')]) {
 }
 document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
-
-document.querySelector('.tabbar').addEventListener('pointerdown', e => {
-  const a = e.target.closest('a[href^="#/"]');
-  if (!a || e.button > 0) return;
-  if (location.hash !== a.getAttribute('href')) location.hash = a.getAttribute('href');
-});
 
 /* ---------- Actions available everywhere ---------- */
 const globalActions = {
