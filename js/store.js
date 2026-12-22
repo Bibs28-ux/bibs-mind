@@ -22,6 +22,7 @@ const defaults = () => ({
   habitChecks: {},                 // { 'YYYY-MM-DD': { habitId: true } }: objects per day, so ticks merge one by one
   challenges: [],                  // { id, name, note, days (length), start, icon, createdAt }
   challengeDays: {},               // { 'YYYY-MM-DD': { challengeId: true } }: like habitChecks
+  notes: [],                       // { id, title, text, color, pin, createdAt }
   water: { goal: 2000, days: {} }, // days: { 'YYYY-MM-DD': ml }
   feelWords: [],                   // [{ id, text }]: how 2027 should feel
   lifeWheel: {},                   // { 'YYYY-MM': { 'Carieră': 7, … } }: her own 1–10 per area, once a month
