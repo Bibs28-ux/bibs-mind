@@ -671,6 +671,31 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
 .photo-field { display: grid; justify-items: start; gap: 8px; }
 .photo-field .img-pick { width: 100%; }
 
+/* ---------- Oamenii mei ---------- */
+.avatar { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-size: 21px; color: var(--ink); border: 1px solid rgba(120, 60, 90, .12); }
+.next-bday { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.next-bday > div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.next-bday h2 { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.2; }
+.next-icon { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); }
+.next-icon svg { width: 25px; height: 25px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.person { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; }
+.person-open { display: flex; align-items: center; gap: 14px; text-align: left; min-width: 0; }
+.person-name { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.person-name b { font-family: var(--serif); font-weight: 500; font-size: 20px; line-height: 1.2; }
+.person-lines { display: grid; gap: 8px; align-content: start; font-size: 14px; color: var(--ink-2); }
+.person-lines div { display: flex; align-items: flex-start; gap: 10px; }
+.person-lines span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.person-lines b { font-weight: 500; white-space: nowrap; }
+.person-lines b.soon { color: #b8285a; }
+.person-lines svg { flex: none; width: 19px; height: 19px; fill: none; stroke: #b8285a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.person-seen { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 16px; background: rgba(255,255,255,.6); font-size: 15px; text-align: left; }
+.person-seen i { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.8px solid #b98aa2; display: grid; place-items: center; }
+.person-seen.on i { background: var(--accent); border-color: transparent; }
+.person-seen.on i::after { content: ""; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.bday-row { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 5.4em; gap: 8px; }
+.bday-row .select { padding-left: 13px; }
+
 /* ---------- Laptop: menu on the left, cards in two columns ---------- */
 @media (min-width: 1000px) {
   body { padding-left: 248px; }
@@ -689,6 +714,7 @@ fieldset.plain legend { font-size: 13px; color: var(--muted); padding: 0 0 6px 4
   .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
   .cols > div > :first-child { margin-top: 0 !important; }
   .segmented { max-width: 620px; }
+  .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .notes-page { grid-template-columns: 360px minmax(0, 1fr); gap: 20px; }
   .note-form { position: sticky; top: 32px; }
   .note-form .chips { flex-wrap: wrap; }

@@ -2,7 +2,7 @@
 // Ticks are saved per day, { 'YYYY-MM-DD': { challengeId: true } }, so two devices merge tick by tick.
 // A missed day never resets anything: the challenge simply goes on.
 import { state, update } from '../store.js';
-import { esc, uid, today, addDays, daysBetween, weekStart, parseISO, shortDate, DAYS_LONG, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
+import { esc, uid, today, addDays, daysBetween, weekStart, parseISO, shortDate, zile, DAYS_LONG, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
 
 const MAX_DAYS = 366;
 const ICONS = {
@@ -26,8 +26,6 @@ const IDEAS = [
   { name: 'Fără telefon în pat', note: 'Îl las la încărcat în altă cameră', days: 14, icon: 'luna' },
 ];
 
-/** "1 zi", "19 zile", "75 de zile" */
-const zile = n => n === 1 ? '1 zi' : `${n} ${n === 0 || (n % 100 > 0 && n % 100 < 20) ? '' : 'de '}zile`;
 const last = c => addDays(c.start, c.days - 1);
 const daysOf = c => Array.from({ length: c.days }, (_, i) => addDays(c.start, i));
 export const isKept = (c, d) => !!state.challengeDays[d]?.[c.id];

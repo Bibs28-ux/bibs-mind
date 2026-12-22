@@ -38,6 +38,9 @@ export function shortDate(s) {
   return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
 
+/** "1 zi", "19 zile", "75 de zile" */
+export const zile = n => n === 1 ? '1 zi' : `${n} ${n === 0 || (n % 100 > 0 && n % 100 < 20) ? '' : 'de '}zile`;
+
 export function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;

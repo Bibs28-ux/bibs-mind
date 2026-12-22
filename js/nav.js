@@ -26,6 +26,7 @@ const MENU = [
     ['health/fitness', 'Fitness', '<path d="M8 12h8M5.5 7.5v9M8 6v12M16 6v12M18.5 7.5v9M3 10.5v3M21 10.5v3"/>'],
   ]],
   ['Acasă la mine', [
+    ['oameni', 'Oamenii mei', '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c0-3.5 2.8-5.5 6.5-5.5s6.5 2 6.5 5.5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.8 14.6c2.3.8 3.7 2.5 3.7 4.9"/>'],
     ['tasks/casa', 'Casă', '<path d="M12 3v8M8 21l1-7h6l1 7zM9 14c0-2 1-3 3-3s3 1 3 3"/>'],
     ['kitchen/recipes', 'Rețete', '<path d="M5 11h14a7 7 0 0 1-14 0z"/><path d="M9 7.5c0-1.5 1-1.5 1-3M13 7.5c0-1.5 1-1.5 1-3"/>'],
     ['kitchen/grocery', 'Cumpărături', '<path d="M5 8.5h14l-1 11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM8.5 11V7a3.5 3.5 0 0 1 7 0v4"/>'],
