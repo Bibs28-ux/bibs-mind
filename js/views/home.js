@@ -247,7 +247,7 @@ export default {
           <span><span class="card-title">Intenția zilei · ${intent.year}</span><b>${esc(intent.card.title)}</b>${intent.card.note ? `<span class="muted small">${esc(intent.card.note)}</span>` : ''}</span>
         </a>` : `
         <a class="dark-card row" href="#/vision">
-          <span><b style="font-size:20px;font-weight:500">Vision board 2027</b><br><span class="muted">Adaugă intențiile tale și apar aici, câte una pe zi.</span></span>
+          <span><b style="font-size:calc(20 * var(--uh));font-weight:500">Vision board 2027</b><br><span class="muted">Adaugă intențiile tale și apar aici, câte una pe zi.</span></span>
         </a>`}
         ${lensCard()}
         ${moneyCard()}

@@ -176,7 +176,16 @@ setInterval(pomo.tick, 1000);
 // Left open past midnight: show the new day.
 let shownDay = today();
 setInterval(() => { if (shownDay !== today()) { shownDay = today(); render(); } }, 60_000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); remind(); } });
+/** With a large text size on the phone, rows that sit side by side go one under the other (.big-text in the stylesheet). */
+function checkTextSize() {
+  const probe = document.createElement('i');
+  probe.style.cssText = 'position:absolute;visibility:hidden;font-size:calc(100 * var(--u))';
+  document.body.append(probe);
+  document.documentElement.classList.toggle('big-text', parseFloat(getComputedStyle(probe).fontSize) >= 130);
+  probe.remove();
+}
+checkTextSize();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkTextSize(); render(); remind(); } });
 render();
 setTimeout(remind, 1200);
 

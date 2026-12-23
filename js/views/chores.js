@@ -139,16 +139,16 @@ export function render() {
   return `
     <section class="dark-card">
       <div class="row" style="align-items:flex-end">
-        <div><div style="font-size:40px;font-weight:300;line-height:1">${dueNow().length}</div><div class="muted small" style="margin-top:6px">de făcut acum</div></div>
+        <div><div style="font-size:calc(40 * var(--uh));font-weight:300;line-height:1">${dueNow().length}</div><div class="muted small" style="margin-top:6px">de făcut acum</div></div>
         <span class="spacer"></span>
-        <div style="text-align:right"><div style="font-size:22px;font-weight:400">${state.chores.filter(c => !isDue(c) && !doneToday(c) && daysLeft(c) <= 7).length}</div><div class="muted small">în următoarele 7 zile</div></div>
+        <div style="text-align:right"><div style="font-size:calc(22 * var(--uh));font-weight:400">${state.chores.filter(c => !isDue(c) && !doneToday(c) && daysLeft(c) <= 7).length}</div><div class="muted small">în următoarele 7 zile</div></div>
       </div>
     </section>
 
     ${stale ? `
     <section class="glass card" style="margin-top:14px">
       <div class="card-title">Din Notion</div>
-      <p style="margin-top:8px;font-size:15px">Am adus ${state.chores.filter(c => c.notionUrl).length} treburi din Cleaning Schedule. Ultimele bifări din Notion sunt din vară, așa că aproape totul apare întârziat.</p>
+      <p style="margin-top:8px;font-size:calc(15 * var(--u))">Am adus ${state.chores.filter(c => c.notionUrl).length} treburi din Cleaning Schedule. Ultimele bifări din Notion sunt din vară, așa că aproape totul apare întârziat.</p>
       <div class="grid-2" style="margin-top:12px">
         <button class="btn" data-act="chores-fresh">Pornesc de azi</button>
         <button class="btn soft" data-act="chores-keep">Păstrez datele</button>

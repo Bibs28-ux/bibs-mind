@@ -128,7 +128,7 @@ export default {
 
       ${b.retro ? `
         <div class="glass summary">
-          <span class="big">${achieved}<span class="muted" style="font-size:22px">/${cards.length}</span></span>
+          <span class="big">${achieved}<span class="muted" style="font-size:calc(22 * var(--uh))">/${cards.length}</span></span>
           <div><b style="font-weight:500">intenții realizate</b>${partial ? `<div class="muted small">${partial} parțial</div>` : ''}
           <div class="progress" style="width:160px;margin-top:8px"><i style="width:${cards.length ? (achieved + partial / 2) / cards.length * 100 : 0}%"></i></div></div>
         </div>` : ''}

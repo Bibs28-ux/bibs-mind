@@ -68,7 +68,7 @@ function weekly() {
       <div class="row">
         <button class="icon-btn" style="background:#2e2a31;border-color:#3a353d;color:#fff" data-act="shift-week" data-n="-7" aria-label="Săptămâna trecută">${icon.left}</button>
         <div class="spacer" style="text-align:center">
-          <div style="font-size:24px;font-weight:500">${shortDate(week)} – ${shortDate(end)}</div>
+          <div style="font-size:calc(24 * var(--uh));font-weight:500">${shortDate(week)} – ${shortDate(end)}</div>
           <div class="muted small">${week === weekStart() ? 'Săptămâna aceasta' : 'Săptămâna ' + shortDate(week)}</div>
         </div>
         <button class="icon-btn" style="background:#2e2a31;border-color:#3a353d;color:#fff" data-act="shift-week" data-n="7" aria-label="Săptămâna viitoare">${icon.right}</button>

@@ -181,7 +181,7 @@ function monthNav(p) {
   return `
     <div class="row" style="margin:2px 0 12px">
       <button class="icon-btn" data-act="fin-off" data-n="-1" aria-label="Luna trecută">${icon.left}</button>
-      <b class="spacer" style="text-align:center;font-weight:500;font-size:17px">${p.label}</b>
+      <b class="spacer" style="text-align:center;font-weight:500;font-size:calc(17 * var(--u))">${p.label}</b>
       <button class="icon-btn" data-act="fin-off" data-n="1" aria-label="Luna următoare" ${off >= 0 ? 'disabled style="opacity:.3"' : ''}>${icon.right}</button>
     </div>`;
 }
@@ -228,7 +228,7 @@ function budgetTab() {
   if (pl.income <= 0) return `
     <section class="dark-card">
       <div class="muted small">Planul pentru ${pl.p.label.toLowerCase()}</div>
-      <div class="fin-big" style="font-size:30px">Hai să-l facem</div>
+      <div class="fin-big" style="font-size:calc(30 * var(--uh))">Hai să-l facem</div>
       <div class="muted small">Notează ce ai câștigat luna asta, sau cât câștigi de obicei, și îți arăt cum să împarți banii: costuri fixe, necesare, pentru tine și economii.</div>
     </section>
     <div class="grid-2" style="margin-top:14px">
@@ -264,7 +264,7 @@ function budgetTab() {
     ${f.reviewed || !f.expenses.some(x => x.notion) ? '' : `
     <section class="glass card stack" style="margin-top:14px">
       <div class="card-title">Din Notion</div>
-      <p style="font-size:15px">Am adus ${f.incomes.filter(x => x.notion).length} venituri și ${f.expenses.filter(x => x.notion).length} cheltuieli din Financial Tracker (martie–decembrie 2026). Din ele știu cât cheltui de obicei pe fiecare categorie, iar planul de mai jos pornește de acolo.</p>
+      <p style="font-size:calc(15 * var(--u))">Am adus ${f.incomes.filter(x => x.notion).length} venituri și ${f.expenses.filter(x => x.notion).length} cheltuieli din Financial Tracker (martie–decembrie 2026). Din ele știu cât cheltui de obicei pe fiecare categorie, iar planul de mai jos pornește de acolo.</p>
       <p class="small muted">Verifică costurile fixe și notează veniturile lunii (salariu, bani extra): planul se reface după fiecare.</p>
       <button class="btn soft" data-act="fin-reviewed">Am înțeles</button>
     </section>`}
@@ -370,7 +370,7 @@ function accountsTab() {
     <section class="glass card stack" style="margin-top:18px">
       <div class="card-title">Fond de urgență</div>
       <p class="small muted">De obicei se recomandă cheltuielile pe 3 luni: la tine ≈ ${lei(cushion)}.</p>
-      <div class="row"><b style="font-size:22px;font-weight:400">${lei(savings)}</b><span class="muted">din ${lei(cushion)}</span></div>
+      <div class="row"><b style="font-size:calc(22 * var(--uh));font-weight:400">${lei(savings)}</b><span class="muted">din ${lei(cushion)}</span></div>
       <div class="progress"><i style="width:${Math.min(100, savings / cushion * 100)}%"></i></div>
     </section>` : ''}
 

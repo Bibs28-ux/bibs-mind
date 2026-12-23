@@ -107,7 +107,7 @@ function healthSheet() {
         <li>La final adaugă <b>Deschide URL</b> cu adresa de mai jos, completată cu valorile găsite.</li>
       </ol>
       <label class="field"><span>Adresa pentru scurtătură</span>
-        <textarea class="textarea" readonly style="min-height:120px;font-size:13px">${esc(base)}?date=AAAA-LL-ZZ&sleep=7.5&bed=23:10&wake=06:40&steps=8400&kcal=420&workout=Alergare&wmin=30&period=start</textarea></label>
+        <textarea class="textarea" readonly style="min-height:120px;font-size:calc(13 * var(--u))">${esc(base)}?date=AAAA-LL-ZZ&sleep=7.5&bed=23:10&wake=06:40&steps=8400&kcal=420&workout=Alergare&wmin=30&period=start</textarea></label>
       <p class="muted small">Toate câmpurile sunt opționale: <code>sleep</code> în ore (sau <code>bed</code> + <code>wake</code>), <code>steps</code>, <code>kcal</code>, <code>workout</code> + <code>wmin</code>, <code>period=start</code> sau <code>period=end</code>. Când nu ai ceasul la tine, adaugi manual din fiecare secțiune.</p>
       <button class="btn block" data-act="copy-url">Copiază adresa</button>
     </div>`, {
@@ -352,7 +352,7 @@ function cycleView() {
     <section class="glass card" id="cycle-cal" style="margin-top:14px">
       <div class="row" style="margin-bottom:12px">
         <button class="icon-btn" data-act="cal-shift" data-n="-1" aria-label="Luna trecută">${icon.left}</button>
-        <b class="spacer" style="text-align:center;font-weight:500;font-size:18px">${cap(MONTHS[m - 1])} ${y}</b>
+        <b class="spacer" style="text-align:center;font-weight:500;font-size:calc(18 * var(--u))">${cap(MONTHS[m - 1])} ${y}</b>
         <button class="icon-btn" data-act="cal-shift" data-n="1" aria-label="Luna viitoare">${icon.right}</button>
       </div>
       <div class="cal">${DAYS_SHORT.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
@@ -427,7 +427,7 @@ function moodView() {
     <section class="glass card" style="margin-top:14px">
       <div class="row" style="margin-bottom:12px">
         <button class="icon-btn" data-act="cal-shift" data-n="-1" aria-label="Luna trecută">${icon.left}</button>
-        <b class="spacer" style="text-align:center;font-weight:500;font-size:18px">${cap(MONTHS[m - 1])} ${y}</b>
+        <b class="spacer" style="text-align:center;font-weight:500;font-size:calc(18 * var(--u))">${cap(MONTHS[m - 1])} ${y}</b>
         <button class="icon-btn" data-act="cal-shift" data-n="1" aria-label="Luna viitoare">${icon.right}</button>
       </div>
       <div class="cal">${DAYS_SHORT.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
