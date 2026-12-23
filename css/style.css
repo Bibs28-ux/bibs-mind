@@ -388,6 +388,10 @@ button.d { width: 100%; padding: 0; border: 0; background: none; color: inherit;
 /* ---------- Toast ---------- */
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 26px + var(--safe-b)); transform: translate(-50%, 20px); background: #1f1a22; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: calc(14 * var(--u)); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 60; width: max-content; max-width: calc(100vw - 36px); text-align: center; line-height: 1.35; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.with-undo { display: flex; align-items: center; gap: 6px; padding: 3px 6px 3px 18px; text-align: left; }
+.toast.with-undo.show { pointer-events: auto; }
+.toast button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; color: #ffc4d8; font-weight: 600; }
+.toast button:focus-visible { outline: 2px solid #ffc4d8; outline-offset: -4px; }
 
 @media (min-width: 700px) {
   .tiles { grid-template-columns: repeat(6, 1fr); }

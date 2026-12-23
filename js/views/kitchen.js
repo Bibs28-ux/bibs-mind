@@ -1,5 +1,6 @@
 import { state, update } from '../store.js';
-import { esc, uid, openSheet, closeSheet, formData, toast, icon, readImage } from '../ui.js';
+import { remove } from '../undo.js';
+import { esc, count, uid, openSheet, closeSheet, formData, toast, icon, readImage } from '../ui.js';
 import { imageUrl, putImage } from '../images.js';
 import { CATEGORY_RO, DIFFICULTY_RO } from '../data/lists.js';
 
@@ -79,8 +80,7 @@ function recipeSheet(r) {
     },
     'edit-recipe': () => editRecipe(r),
     'delete-recipe': () => {
-      if (!confirm('Ștergi rețeta?')) return;
-      update(s => { s.recipes = s.recipes.filter(x => x.id !== r.id); });
+      remove('Rețetă ștearsă', s => { s.recipes = s.recipes.filter(x => x.id !== r.id); });
       closeSheet();
     },
   });
@@ -166,8 +166,13 @@ function recipesView() {
           ${imageUrl(r.image) ? `<span class="blobimg photo" style="background-image:url(${imageUrl(r.image)})"></span>` : `<span class="blobimg ${CAT_BG[i % 5]}">${CAT_EMOJI[r.category] || '🍽️'}</span>`}
           <b>${esc(r.name)}</b>
           <span class="meta">${esc(r.category)}${r.difficulty ? ` · ${esc(r.difficulty)}` : ''}</span>
-        </button>`).join('') || '<p class="empty">Nicio rețetă găsită.</p>'}
-    </div>`;
+        </button>`).join('') || (state.recipes.length ? '<p class="empty">Nicio rețetă găsită. Încearcă alt cuvânt.</p>' : '')}
+    </div>
+    ${state.recipes.length ? '' : `<section class="glass card empty-hero">
+      <p class="lead">Rețetele tale preferate, la un loc.</p>
+      <p class="muted small">Adaugă una cu poză și ingrediente, apoi trimite ingredientele direct în lista de cumpărături.</p>
+      <button class="btn" data-act="new-recipe">Adaugă prima rețetă</button>
+    </section>`}`;
 }
 
 function groceryView() {
@@ -198,7 +203,7 @@ export default {
     const tab = sub === 'grocery' ? 'grocery' : 'recipes';
     return `
       <header class="topbar"><div><h1 class="page-title">Bucătărie</h1>
-        <p class="page-sub">${tab === 'recipes' ? `${state.recipes.length} rețete` : `${state.grocery.filter(g => !g.done).length} produse de luat`}</p></div></header>
+        <p class="page-sub">${tab === 'recipes' ? count(state.recipes.length, 'rețetă', 'rețete') : `${count(state.grocery.filter(g => !g.done).length, 'produs', 'produse')} de luat`}</p></div></header>
       <nav class="segmented">
         <a href="#/kitchen/recipes" class="${tab === 'recipes' ? 'on' : ''}">Rețete</a>
         <a href="#/kitchen/grocery" class="${tab === 'grocery' ? 'on' : ''}">Cumpărături</a>
@@ -228,7 +233,7 @@ export default {
       sessionStorage.setItem('aura.refocus', '1');
     },
     'g-toggle': el => update(s => { const g = s.grocery.find(x => x.id === el.dataset.id); g.done = !g.done; }),
-    'g-del': el => update(s => { s.grocery = s.grocery.filter(x => x.id !== el.dataset.id); }),
-    'g-clear': () => update(s => { s.grocery = s.grocery.filter(x => !x.done); }),
+    'g-del': el => remove('Produs șters', s => { s.grocery = s.grocery.filter(x => x.id !== el.dataset.id); }),
+    'g-clear': () => remove('Coș golit', s => { s.grocery = s.grocery.filter(x => !x.done); }),
   },
 };

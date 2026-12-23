@@ -1,5 +1,6 @@
 // Vision › Anul: how 2027 should feel, the wheel of life once a month, the collage, a letter to open later.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, addDays, daysBetween, shortDate, MONTHS, openSheet, closeSheet, formData, toast } from '../ui.js';
 import { AREAS, areaColor } from '../areas.js';
 import { imageUrl } from '../images.js';
@@ -48,7 +49,7 @@ function feelSheet() {
   openSheet(`<div id="feel-body">${feelBody()}</div>`, {
     'feel-add': form => { add(formData(form).text); refresh(true); },
     'feel-pick': el => { add(el.dataset.w); refresh(); },
-    'feel-del': el => { update(s => { s.feelWords = s.feelWords.filter(w => w.id !== el.dataset.id); }); refresh(); },
+    'feel-del': el => { remove('Cuvânt șters', s => { s.feelWords = s.feelWords.filter(w => w.id !== el.dataset.id); }, () => refresh()); refresh(); },
   });
 }
 
@@ -261,5 +262,5 @@ export const actions = {
   'collage-make': el => makeAndSave(el, el.dataset.k),
   'letter-new': () => letterSheet(),
   'letter-open': el => readLetter(el.dataset.id),
-  'letter-del': el => { if (confirm('Ștergi scrisoarea sigilată? Nu o vei mai putea citi.')) update(s => { s.letters = s.letters.filter(l => l.id !== el.dataset.id); }); },
+  'letter-del': el => { if (confirm('Ștergi scrisoarea sigilată? Nu o vei mai putea citi.')) remove('Scrisoare ștearsă', s => { s.letters = s.letters.filter(l => l.id !== el.dataset.id); }); },
 };

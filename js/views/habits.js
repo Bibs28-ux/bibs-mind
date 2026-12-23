@@ -1,6 +1,7 @@
 // Taskuri › Obiceiuri: a few habits, each with its own weekly target, ticked with one tap.
 // Ticks are saved per day, { 'YYYY-MM-DD': { habitId: true } }, so two devices merge tick by tick.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, addDays, parseISO, weekStart, shortDate, DAYS_LONG, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
 import { areaTag, areaOptions } from '../areas.js';
 
@@ -141,7 +142,7 @@ function habitSheet(h) {
     },
     'habit-delete': () => {
       if (!confirm('Ștergi obiceiul? Bifele lui dispar și ele.')) return;
-      update(s => {
+      remove('Obicei șters', s => {
         s.habits = s.habits.filter(x => x.id !== h.id);
         for (const d of Object.keys(s.habitChecks)) {
           delete s.habitChecks[d][h.id];

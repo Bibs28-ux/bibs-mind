@@ -1,6 +1,7 @@
 // Oamenii mei: birthdays, gift ideas and a weekly "am vorbit" tick.
 // The ticks are kept per week, { 'YYYY-MM-DD' (Monday): { personId: true } }, so two devices merge tick by tick.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, daysBetween, weekStart, zile, MONTHS, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
 
 const RELATIONS = ['Mama', 'Tata', 'Soră', 'Frate', 'Iubit', 'Iubită', 'Prietenă', 'Prieten', 'Bunica', 'Bunicul', 'Colegă', 'Coleg'];
@@ -132,8 +133,7 @@ function sheet(p) {
       closeSheet();
     },
     'pp-delete': () => {
-      if (!confirm('Ștergi persoana din listă?')) return;
-      update(s => {
+      remove('Persoană ștearsă din listă', s => {
         s.people = s.people.filter(x => x.id !== p.id);
         for (const w of Object.keys(s.peopleSeen)) {
           delete s.peopleSeen[w][p.id];

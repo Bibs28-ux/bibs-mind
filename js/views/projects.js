@@ -1,6 +1,7 @@
 // Proiecte: bigger things with a photo and a progress bar. The status follows from the progress
 // (0% = în plan, 100% = gata), so the two can never disagree, not even after a sync.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
 import { areaTag, areaOptions } from '../areas.js';
 import { imageUrl } from '../images.js';
@@ -87,8 +88,7 @@ function sheet(p) {
       closeSheet();
     },
     'pr-delete': () => {
-      if (!confirm('Ștergi proiectul?')) return;
-      update(s => { s.projects = s.projects.filter(x => x.id !== p.id); });
+      remove('Proiect șters', s => { s.projects = s.projects.filter(x => x.id !== p.id); });
       closeSheet();
     },
   });

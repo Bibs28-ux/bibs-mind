@@ -1,4 +1,5 @@
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, addDays, parseISO, weekStart, shortDate, MONTHS, DAYS_SHORT, cap, icon, formData, toast } from '../ui.js';
 import * as pomo from '../pomodoro.js';
 import * as chores from './chores.js';
@@ -184,7 +185,7 @@ export default {
       sessionStorage.setItem('aura.refocus', '1');
     },
     toggle: el => update(s => { const t = s.tasks.find(x => x.id === el.dataset.id); t.done = !t.done; }),
-    del: el => update(s => { s.tasks = s.tasks.filter(x => x.id !== el.dataset.id); }),
+    del: el => remove('Task șters', s => { s.tasks = s.tasks.filter(x => x.id !== el.dataset.id); }),
     'pick-day': el => { day = el.dataset.d; update(() => {}); },
     'shift-day': el => { day = addDays(day, +el.dataset.n); update(() => {}); },
     'go-today': () => { day = today(); update(() => {}); },

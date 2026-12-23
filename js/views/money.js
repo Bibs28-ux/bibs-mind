@@ -1,6 +1,7 @@
 // Finances: monthly plan with advice, savings, expenses, income sources and where the money sits.
 import { state, update } from '../store.js';
-import { esc, uid, today, addDays, parseISO, iso, daysBetween, shortDate, MONTHS, cap, icon, openSheet, closeSheet, formData, toast } from '../ui.js';
+import { remove } from '../undo.js';
+import { esc, count, uid, today, addDays, parseISO, iso, daysBetween, shortDate, MONTHS, cap, icon, openSheet, closeSheet, formData, toast } from '../ui.js';
 import { CATS, SOURCES } from '../data/finance.js';
 
 /* =========================================================
@@ -294,7 +295,7 @@ function spendTab() {
     <section class="dark-card">
       <div class="muted small">Cheltuit</div>
       <div class="fin-big">${lei(sum(list))}</div>
-      <div class="muted small">${list.length} cheltuieli${fixed ? ` · ${lei(fixed)} chirie și rate` : ''}</div>
+      <div class="muted small">${count(list.length, 'cheltuială', 'cheltuieli')}${fixed ? ` · ${lei(fixed)} chirie și rate` : ''}</div>
     </section>
     <button class="btn block" style="margin-top:14px" data-act="fin-new" data-kind="exp">＋ Cheltuială</button>
     ${byCat.length ? `<section class="glass card" style="margin-top:14px"><div class="card-title" style="margin-bottom:6px">Unde se duc banii</div>${bars(byCat)}</section>` : ''}
@@ -316,7 +317,7 @@ function incomeTab() {
     <section class="dark-card">
       <div class="muted small">Ai primit</div>
       <div class="fin-big">${lei(sum(list))}</div>
-      <div class="muted small">${list.length} intrări</div>
+      <div class="muted small">${count(list.length, 'intrare', 'intrări')}</div>
     </section>
     <button class="btn block" style="margin-top:14px" data-act="fin-new" data-kind="inc">＋ Venit</button>
     ${list.length ? `<section class="glass card" style="margin-top:14px"><div class="card-title" style="margin-bottom:6px">De unde vin</div>${bars(bySrc(list))}</section>` : ''}
@@ -429,8 +430,7 @@ function txSheet(kind, x) {
       toast(isNew ? 'Notat' : 'Salvat');
     },
     'tx-del': () => {
-      if (!confirm(`Ștergi „${x.name}” (${lei(x.amount)})?`)) return;
-      update(s => { s.fin[list] = s.fin[list].filter(y => y.id !== x.id); });
+      remove(`Șters: ${lei(x.amount)}`, s => { s.fin[list] = s.fin[list].filter(y => y.id !== x.id); });
       closeSheet();
     },
   });
@@ -458,8 +458,7 @@ function fixedSheet(fx) {
       closeSheet();
     },
     'fixed-del': () => {
-      if (!confirm(`Ștergi „${fx.name}” din costurile fixe?`)) return;
-      update(s => { s.fin.fixed = s.fin.fixed.filter(y => y.id !== fx.id); });
+      remove('Cost fix șters', s => { s.fin.fixed = s.fin.fixed.filter(y => y.id !== fx.id); });
       closeSheet();
     },
   });
@@ -486,7 +485,7 @@ function accSheet(a) {
     },
     'acc-del': () => {
       if (!confirm(`Ștergi contul „${a.name}”? Cheltuielile notate rămân.`)) return;
-      update(s => { s.fin.accounts = s.fin.accounts.filter(y => y.id !== a.id); });
+      remove('Cont șters', s => { s.fin.accounts = s.fin.accounts.filter(y => y.id !== a.id); });
       closeSheet();
     },
   });
@@ -580,8 +579,7 @@ export default {
     'fin-transfer': () => transferSheet(),
     'fin-del-transfer': el => {
       const t = F().transfers.find(x => x.id === el.dataset.id);
-      if (!confirm(`Anulezi mutarea de ${lei(t.amount)}? Soldurile revin.`)) return;
-      update(s => { s.fin.transfers = s.fin.transfers.filter(x => x.id !== t.id); });
+      remove(`Mutarea de ${lei(t.amount)} a fost ștearsă`, s => { s.fin.transfers = s.fin.transfers.filter(x => x.id !== t.id); });
     },
   },
 };

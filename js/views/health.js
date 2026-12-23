@@ -1,4 +1,5 @@
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, addDays, daysBetween, parseISO, iso, shortDate, longDate, MONTHS, DAYS_SHORT, cap, formData, openSheet, closeSheet, toast, icon } from '../ui.js';
 import * as lenses from './lenses.js';
 import { periodId } from '../ids.js';
@@ -127,20 +128,20 @@ function sleepView() {
   const last = lastSleep();
   const max = Math.max(9, ...week.map(s => s.hours));
   const recent = [...state.sleep].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
-  const Q = ['', '😣', '😕', '😐', '🙂', '😴'];
+  const Q = ['', 'foarte prost', 'prost', 'așa și așa', 'bine', 'foarte bine'];
 
   return `
     <section class="glass card">
       <div class="card-title">Noaptea trecută</div>
       <div class="row" style="align-items:flex-end;margin-top:6px">
-        <div class="stat">${last ? fmtH(last.hours) : '—'}</div>
+        ${last ? `<div class="stat">${fmtH(last.hours)}</div>` : '<p class="muted">Notează mai jos cum ai dormit și aici apare graficul săptămânii.</p>'}
         <span class="spacer"></span>
         <div class="muted small" style="text-align:right">${last ? `${last.bed && last.wake ? `${last.bed} → ${last.wake}<br>` : ''}${last.source === 'Apple Health' ? 'din Apple Health' : 'adăugat manual'}` : ''}</div>
       </div>
       <div class="bars" aria-label="Somn ultimele 7 nopți">
         ${days.map(d => `<div class="${d === t ? 'today' : ''}"><span>${byDate[d] ? byDate[d].hours.toFixed(1) : ''}</span><i style="height:${byDate[d] ? byDate[d].hours / max * 100 : 0}%"></i>${DAYS_SHORT[(parseISO(d).getDay() + 6) % 7]}</div>`).join('')}
       </div>
-      <p class="muted small" style="margin-top:10px">Media pe 7 nopți: <b>${avg ? fmtH(avg) : '—'}</b></p>
+      ${avg ? `<p class="muted small" style="margin-top:10px">Media pe 7 nopți: <b>${fmtH(avg)}</b></p>` : ''}
     </section>
 
     <form class="glass card stack" style="margin-top:14px" data-submit="add-sleep">
@@ -149,13 +150,13 @@ function sleepView() {
         <label class="field"><span>M-am culcat</span><input class="input" type="time" name="bed" value="23:00" required></label>
         <label class="field"><span>M-am trezit</span><input class="input" type="time" name="wake" value="07:00" required></label>
         <label class="field"><span>Dimineața zilei</span><input class="input" type="date" name="date" value="${t}" max="${t}" required></label>
-        <label class="field"><span>Cum am dormit</span><select class="select" name="quality">${[5, 4, 3, 2, 1].map(q => `<option value="${q}">${Q[q]} ${q}/5</option>`).join('')}</select></label>
+        <label class="field"><span>Cum am dormit</span><select class="select" name="quality">${[5, 4, 3, 2, 1].map(q => `<option value="${q}">${cap(Q[q])}</option>`).join('')}</select></label>
       </div>
       <button class="btn">Salvează somnul</button>
     </form>
 
     ${recent.length ? `<div class="group-label">Istoric</div><div class="list">${recent.map(s => `
-      <div class="item"><span class="txt">${shortDate(s.date)} · <b style="font-weight:500">${fmtH(s.hours)}</b> ${Q[s.quality] || ''}<div class="meta">${s.bed && s.wake ? `${s.bed} → ${s.wake} · ` : ''}${s.source === 'Apple Health' ? 'Apple Health' : 'manual'}</div></span>
+      <div class="item"><span class="txt">${shortDate(s.date)} · <b style="font-weight:500">${fmtH(s.hours)}</b>${Q[s.quality] ? ` · ${Q[s.quality]}` : ''}<div class="meta">${s.bed && s.wake ? `${s.bed} → ${s.wake} · ` : ''}${s.source === 'Apple Health' ? 'Apple Health' : 'manual'}</div></span>
       <button class="del" data-act="del-sleep" data-id="${s.id}" aria-label="Șterge">×</button></div>`).join('')}</div>` : ''}`;
 }
 
@@ -542,7 +543,7 @@ export default {
       update(s => upsertSleep(s, { date: f.date, bed: f.bed, wake: f.wake, hours: hoursBetween(f.bed, f.wake), quality: +f.quality, source: 'manual' }));
       toast('Somn salvat');
     },
-    'del-sleep': el => update(s => { s.sleep = s.sleep.filter(x => x.id !== el.dataset.id); }),
+    'del-sleep': el => remove('Noapte ștearsă', s => { s.sleep = s.sleep.filter(x => x.id !== el.dataset.id); }),
 
     'period-start': () => update(s => {
       const t = today();
@@ -572,7 +573,7 @@ export default {
         closeSheet();
       },
     }),
-    'del-period': el => { if (confirm('Ștergi această perioadă?')) update(s => { s.cycle.periods = s.cycle.periods.filter(p => p.id !== el.dataset.id); }); },
+    'del-period': el => remove('Perioadă ștearsă', s => { s.cycle.periods = s.cycle.periods.filter(p => p.id !== el.dataset.id); }),
     'mood-open': el => moodSheet(el.dataset.d),
     'cycle-day': el => {
       const d = el.dataset.d;
@@ -598,7 +599,7 @@ export default {
       update(s => s.fitness.workouts.push({ id: uid(), date: f.date, type: f.type, minutes: +f.minutes, kcal: +f.kcal || 0, source: 'manual' }));
       toast('Antrenament adăugat');
     },
-    'del-workout': el => update(s => { s.fitness.workouts = s.fitness.workouts.filter(w => w.id !== el.dataset.id); }),
+    'del-workout': el => remove('Antrenament șters', s => { s.fitness.workouts = s.fitness.workouts.filter(w => w.id !== el.dataset.id); }),
     'add-steps': form => {
       const f = formData(form);
       update(s => {

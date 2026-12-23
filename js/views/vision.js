@@ -1,4 +1,5 @@
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { imageUrl, putImage } from '../images.js';
 import { esc, uid, openSheet, closeSheet, formData, readImage, toast, icon } from '../ui.js';
 import { AREAS } from '../areas.js';
@@ -76,8 +77,7 @@ function cardSheet(card) {
       closeSheet();
     },
     'delete-card': () => {
-      if (!confirm('Ștergi cardul?')) return;
-      update(s => { s.vision.cards = s.vision.cards.filter(c => c.id !== card.id); });
+      remove('Card șters', s => { s.vision.cards = s.vision.cards.filter(c => c.id !== card.id); });
       closeSheet();
     },
     carry: () => {

@@ -160,6 +160,7 @@ function openSettings() {
 
 // One message at a time: the toast has room for a single one.
 async function remind() {
+  if (document.querySelector('#toast.show button')) { setTimeout(remind, 8000); return; }   // don't cover an "Anulează"
   if (await lensReminder()) setTimeout(choreReminder, 4000); else choreReminder();
 }
 

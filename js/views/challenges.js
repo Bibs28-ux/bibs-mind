@@ -2,6 +2,7 @@
 // Ticks are saved per day, { 'YYYY-MM-DD': { challengeId: true } }, so two devices merge tick by tick.
 // A missed day never resets anything: the challenge simply goes on.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, addDays, daysBetween, weekStart, parseISO, shortDate, zile, DAYS_LONG, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
 
 const MAX_DAYS = 366;
@@ -154,7 +155,7 @@ function editSheet(c) {
     },
     'ch-delete': () => {
       if (!confirm('Ștergi provocarea? Zilele bifate dispar și ele.')) return;
-      update(s => {
+      remove('Provocare ștearsă', s => {
         s.challenges = s.challenges.filter(x => x.id !== c.id);
         for (const d of Object.keys(s.challengeDays)) {
           delete s.challengeDays[d][c.id];

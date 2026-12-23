@@ -1,5 +1,6 @@
 // Contact lenses: when the current pair was started and how many days are left until the next one.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, today, addDays, daysBetween, shortDate, longDate, icon, formData, openSheet, closeSheet, toast } from '../ui.js';
 import { icsText, icsDate, icsStamp, openIcsFile } from '../ics.js';
 
@@ -102,7 +103,7 @@ export const actions = {
     },
   }),
   'lens-every': sel => update(s => { s.lenses.every = +sel.value; s.lenses.notified = ''; }),
-  'lens-del': el => { if (confirm('Ștergi această schimbare?')) update(s => { s.lenses.changes = s.lenses.changes.filter(c => c.id !== el.dataset.id); }); },
+  'lens-del': el => remove('Schimbare ștearsă', s => { s.lenses.changes = s.lenses.changes.filter(c => c.id !== el.dataset.id); }),
   'lens-ics': () => {
     const { due } = lensInfo(), title = icsText('Schimbă lentilele');
     const alarm = trigger => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, `TRIGGER:${trigger}`, 'END:VALARM'];

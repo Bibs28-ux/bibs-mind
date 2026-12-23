@@ -1,6 +1,7 @@
 // Călătorii: the next departure as a ticket, and every trip with what was set aside for it.
 // Money set aside is a list of deposits, so adding on the phone and on the laptop both count after a sync.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, addDays, daysBetween, shortDate, zile, openSheet, closeSheet, formData, toast, icon } from '../ui.js';
 import { imageUrl } from '../images.js';
 import { photoField } from '../photo.js';
@@ -152,8 +153,7 @@ function sheet(t) {
       closeSheet();
     },
     'tr-delete': () => {
-      if (!confirm('Ștergi călătoria?')) return;
-      update(s => { s.trips = s.trips.filter(x => x.id !== t.id); });
+      remove('Călătorie ștearsă', s => { s.trips = s.trips.filter(x => x.id !== t.id); });
       closeSheet();
     },
   });
@@ -184,7 +184,8 @@ function moneySheet(id) {
       add(n);
     },
     'tr-undo': el => {
-      update(s => { const x = s.trips.find(y => y.id === id); x.deposits = x.deposits.filter(y => y.id !== el.dataset.id); });
+      remove('Sumă ștearsă', s => { const x = s.trips.find(y => y.id === id); x.deposits = x.deposits.filter(y => y.id !== el.dataset.id); },
+        () => { if (document.querySelector('#sheet [data-act="tr-quick"]')) moneySheet(id); });
       moneySheet(id);
     },
   });

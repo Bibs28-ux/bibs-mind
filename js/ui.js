@@ -38,15 +38,27 @@ export function shortDate(s) {
   return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
 
+/** "1 rețetă", "3 rețete", "20 de rețete" */
+export const count = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${n === 0 || (n % 100 > 0 && n % 100 < 20) ? '' : 'de '}${many}`;
 /** "1 zi", "19 zile", "75 de zile" */
-export const zile = n => n === 1 ? '1 zi' : `${n} ${n === 0 || (n % 100 > 0 && n % 100 < 20) ? '' : 'de '}zile`;
+export const zile = n => count(n, 'zi', 'zile');
 
-export function toast(msg) {
+/** A short message. With `undo` it also gets an "Anulează" button and stays longer. */
+export function toast(msg, undo) {
   const el = document.getElementById('toast');
+  const hide = () => { el.classList.remove('show'); const b = el.querySelector('button'); if (b) b.disabled = true; };
   el.textContent = msg;
+  el.classList.toggle('with-undo', !!undo);
+  if (undo) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Anulează';
+    b.addEventListener('click', () => { hide(); undo(); }, { once: true });
+    el.append(b);
+  }
   el.classList.add('show');
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => el.classList.remove('show'), Math.max(2200, msg.length * 70));
+  toast.t = setTimeout(hide, undo ? 7000 : Math.max(2200, msg.length * 70));
 }
 window.addEventListener('aura:toast', e => toast(e.detail));
 

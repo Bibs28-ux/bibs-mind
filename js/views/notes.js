@@ -1,5 +1,6 @@
 // Notițe: a quick place for thoughts and lists, shown as pastel cards.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, iso, shortDate, openSheet, closeSheet, formData, toast } from '../ui.js';
 
 const COLORS = [['piersica', 'Piersică'], ['roz', 'Roz'], ['lila', 'Lila'], ['cer', 'Albastru'], ['menta', 'Mentă'], ['unt', 'Galben']];
@@ -80,9 +81,8 @@ function noteSheet(n) {
     'note-live': soon,
     'note-done': form => { save(form); closeSheet(); },
     'note-del': () => {
-      if (!confirm('Ștergi notița?')) return;
       gone = true; clearTimeout(timer);
-      update(s => { s.notes = s.notes.filter(x => x.id !== n.id); });
+      remove('Notiță ștearsă', s => { s.notes = s.notes.filter(x => x.id !== n.id); });
       closeSheet();
     },
   });

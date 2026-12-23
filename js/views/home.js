@@ -1,6 +1,6 @@
 import { state, update } from '../store.js';
 import { imageUrl } from '../images.js';
-import { esc, uid, today, addDays, weekStart, parseISO, longDate, DAYS_SHORT, icon, openSheet, closeSheet, formData, toast } from '../ui.js';
+import { esc, count, uid, today, addDays, weekStart, parseISO, longDate, DAYS_SHORT, icon, openSheet, closeSheet, formData, toast } from '../ui.js';
 import { quoteOfDay } from '../data/quotes.js';
 import { cycleInfo, lastSleep } from './health.js';
 import * as pomo from '../pomodoro.js';
@@ -196,7 +196,7 @@ function tiles() {
   const tile = (href, color, value, label) =>
     `<a class="tile" href="${href}"><span class="dot" style="background:radial-gradient(circle at 35% 35%,#fff,${color})"></span><div><b>${value}</b><span>${label}</span></div></a>`;
   const list = [
-    tile('#/tasks/focus', '#ff8a65', `<span data-pomo-time>${pomo.fmt(pomo.remaining())}</span>`, `${pomo.todayCount()} sesiuni focus`),
+    tile('#/tasks/focus', '#ff8a65', `<span data-pomo-time>${pomo.fmt(pomo.remaining())}</span>`, `${count(pomo.todayCount(), 'sesiune', 'sesiuni')} focus`),
     sleep && tile('#/health/sleep', '#a98cf0', `${sleep.hours.toFixed(1)}h`, 'Somn'),
     cyc && tile('#/health/cycle', '#e8577e', `Ziua ${cyc.day}`, 'Ciclu'),
     steps && tile('#/health/fitness', '#8fdcb4', steps.toLocaleString('ro-RO'), 'Pași azi'),

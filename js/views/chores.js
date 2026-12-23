@@ -1,5 +1,6 @@
 // Recurring chores (weekly, monthly, every N days): the "Casă" tab inside Taskuri.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, today, addDays, daysBetween, shortDate, icon, toast, openSheet, closeSheet, formData } from '../ui.js';
 import { ROOMS } from '../data/lists.js';
 import { icsText, icsDate, icsStamp, openIcsFile } from '../ics.js';
@@ -237,8 +238,7 @@ function editChore(c) {
     },
     'chore-ics': () => openIcs([c]),
     'chore-delete': () => {
-      if (!confirm(`Ștergi „${c.name}”?`)) return;
-      update(s => { s.chores = s.chores.filter(x => x.id !== c.id); });
+      remove('Treabă ștearsă', s => { s.chores = s.chores.filter(x => x.id !== c.id); });
       closeSheet();
     },
   });

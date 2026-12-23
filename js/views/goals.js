@@ -1,5 +1,6 @@
 // Vision › Obiective: a dream with steps. Progress comes only from the steps that are ticked.
 import { state, update } from '../store.js';
+import { remove } from '../undo.js';
 import { esc, uid, openSheet, closeSheet, formData, toast } from '../ui.js';
 import { imageUrl } from '../images.js';
 import { areaTag, areaOptions } from '../areas.js';
@@ -85,8 +86,7 @@ function goalForm(g) {
       goalDetail(id);
     },
     'goal-delete': () => {
-      if (!confirm('Ștergi obiectivul? Obiceiurile legate de el rămân.')) return;
-      update(s => {
+      remove('Obiectiv șters', s => {
         s.goals = s.goals.filter(x => x.id !== g.id);
         s.habits.forEach(h => { if (h.goalId === g.id) h.goalId = ''; });
       });
@@ -138,7 +138,10 @@ function goalDetail(id) {
       refresh();
       if (!before && goalProgress(byId(id)).reached) toast('Obiectiv atins. Felicitări!');
     },
-    'step-del': el => { step(el, (x, st) => { x.steps = x.steps.filter(q => q !== st); }); refresh(); },
+    'step-del': el => {
+      remove('Pas șters', s => { const x = s.goals.find(q => q.id === id); if (x) x.steps = x.steps.filter(q => q.id !== el.dataset.s); }, () => refresh());
+      refresh();
+    },
     'step-add': form => {
       const text = formData(form).text.trim();
       if (!text) return;
