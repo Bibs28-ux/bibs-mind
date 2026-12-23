@@ -26,7 +26,7 @@ const defaults = () => ({
   projects: [],                    // { id, title, note, area, pct (0–100, gives the status), image, createdAt }
   people: [],                      // { id, name, relation, bday: 'MM-DD', year (0 = unknown), gift, createdAt }
   peopleSeen: {},                  // { 'YYYY-MM-DD' (Monday): { personId: true } }: talked that week
-  trips: [],                       // { id, dest, from, start, end, time, by, seat, budget, image, been, year, deposits: [{ id, date, amount }], createdAt }
+  trips: [],                       // { id, dest, from, start, end, time, by, seat, budget, image, been, year, country (ISO code), pin: [lat, lon] | null, deposits: [{ id, date, amount }], createdAt }
   water: { goal: 2000, days: {} }, // days: { 'YYYY-MM-DD': ml }
   feelWords: [],                   // [{ id, text }]: how 2027 should feel
   lifeWheel: {},                   // { 'YYYY-MM': { 'Carieră': 7, … } }: her own 1–10 per area, once a month

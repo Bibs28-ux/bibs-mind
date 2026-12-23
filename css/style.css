@@ -759,9 +759,43 @@ fieldset.plain legend { font-size: calc(13 * var(--u)); color: var(--muted); pad
 .memory .project-txt { padding: 12px 16px 16px; gap: 4px; }
 .memory .project-txt b { font-size: calc(18 * var(--uh)); }
 .big-text .memories { grid-template-columns: minmax(0, 1fr); }
-.trip-form .for-been, .trip-form:has([value="been"]:checked) .not-been, .trip-form:not(:has([value="next"]:checked)) .for-next,
+.trip-form:not(:has([value="been"]:checked)) .only-been, .trip-form .for-been, .trip-form:has([value="been"]:checked) .not-been, .trip-form:not(:has([value="next"]:checked)) .for-next,
 .trip-form:has([value="wish"]:checked) .for-dates, .trip-form:not(.dated):has([value="been"]:checked) .for-dates { display: none; }
 .trip-form:not(.dated):has([value="been"]:checked) .for-been { display: grid; }
+/* The world map */
+.map-score { display: grid; gap: 10px; }
+.map-score > div:first-child { display: flex; align-items: baseline; gap: 10px; }
+.map-pct { font-family: var(--serif); font-weight: 400; font-size: calc(46 * var(--uh)); line-height: 1; font-variant-numeric: lining-nums; }
+.map-score b { font-weight: 500; }
+.map-score .map-pct { font-weight: 400; }
+.map-card { margin-top: 14px; overflow: hidden; }
+.map-hint { padding: 14px 18px; font-size: calc(14 * var(--u)); color: var(--ink-2); }
+.map-hint.on { background: #1f1a22; color: #fff; }
+.map-hint.on .link-btn { color: #ffc4d8; margin-left: 6px; }
+.map-box { height: clamp(260px, 72vw, 460px); display: grid; place-items: center; background: #ece6f6; overflow: hidden; }
+.map-svg { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.map-svg.zoomed { touch-action: none; }
+.map-svg:active { cursor: grabbing; }
+.map-land path { fill: #fffafa; stroke: #c9b3c6; stroke-width: calc(.6 * var(--px)); stroke-linejoin: round; }
+.map-land path.on { fill: #ee93b1; stroke: #b8285a; }
+.map-pin { cursor: pointer; outline: none; }
+.map-pin path { fill: #b8285a; stroke: #fff; stroke-width: 1.5; }
+.map-pin .eye { fill: #fff; }
+.map-pin .hit { fill: transparent; }
+.map-pin:focus-visible path { stroke: #1f1a22; stroke-width: 3; }
+.map-pin.moving { opacity: .45; }
+.map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; }
+.map-frame { position: relative; }
+.map-zoom { position: absolute; right: 8px; bottom: 6px; display: flex; gap: 8px; }
+.map-zoom .icon-btn { background: rgba(255,255,255,.94); font-size: calc(22 * var(--uc)); line-height: 1; }
+[data-page="calatorii/harta"] .group-label { margin: 20px 4px 8px; }
+.btn.map-add { width: calc(100% - 28px); margin: 0 14px 16px; }
+.map-lost { width: 100%; text-align: left; }
+.map-lost .meta { display: block; }
+.map-cont { display: grid; gap: 14px; margin-top: 18px; }
+.map-cont > div { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.map-cont .progress { grid-column: 1 / -1; }
+.map-score .progress, .map-cont .progress { background: rgba(120, 60, 90, .12); }
 .trip-dot { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ffe1cf; }
 .trip-dot svg { width: 22px; height: 22px; fill: none; stroke: #b8285a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 

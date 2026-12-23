@@ -18,6 +18,7 @@ const RIGHT = {
   'health/moods': from(2),
   'health/lenses': from(1),
   'health/fitness': from(2),
+  'calatorii/harta': are('.map-score, .group-label, .chips, .list, .map-cont'),
   'bani/buget': el => el.matches('section.glass') && !el.querySelector('.tips, [data-act="fin-reviewed"]'),
   'bani/cheltuieli': are('.card-title, .list'),
   'bani/venituri': from(4),

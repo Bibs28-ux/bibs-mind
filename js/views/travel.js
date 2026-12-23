@@ -6,6 +6,8 @@ import { esc, uid, today, addDays, daysBetween, shortDate, zile, openSheet, clos
 import { imageUrl } from '../images.js';
 import { photoField } from '../photo.js';
 import { lei, num } from './money.js';
+import { mapView, mapAfter, mapActions, countryOptions, spot } from './map.js';
+import { guess } from '../data/places.js';
 
 const BY = {
   avion: ['Avion', '<path d="M10.5 20.5 12 14l-6.5 3-1.5-1 6-6-5-6 2-.5 7 4 3.5-3.2c1-.9 2.7-1 3.2-.5s.4 2.2-.5 3.2L17 10.5l4 7-.5 2-6-5z" transform="rotate(8 12 12)"/>'],
@@ -111,12 +113,16 @@ const LISTS = {
   been: ['Am fost', 'Locurile în care ai ajuns deja.', 'Adaugă un loc în care ai fost'],
 };
 
-function render() {
+const TABS = [['', 'Locuri'], ['harta', 'Harta']];
+function render(sub) {
+  const map = sub === 'harta';
   const lists = { been: past(), next: coming(), wish: wishes() };
   const head = `
     <header class="topbar">
-      <div><h1 class="page-title">Călătorii</h1><p class="page-sub">Unde ai fost, unde mergi și unde visezi să ajungi</p></div>
-    </header>`;
+      <div><h1 class="page-title">Călătorii</h1><p class="page-sub">${map ? 'Lumea ta, pin cu pin' : 'Unde ai fost, unde mergi și unde visezi să ajungi'}</p></div>
+    </header>
+    <nav class="segmented">${TABS.map(([k, l]) => `<a href="#/calatorii${k ? `/${k}` : ''}" class="${map === (k === 'harta') ? 'on' : ''}" ${map === (k === 'harta') ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+  if (map) return head + mapView(lists.been);
   const section = (k, body) => `
     <section class="trip-list ${k}" id="trips-${k}" aria-labelledby="trips-${k}-h">
       <div class="trip-head"><i aria-hidden="true"></i><h2 id="trips-${k}-h" tabindex="-1">${LISTS[k][0]}</h2><span class="muted">${lists[k].length || ''}</span><span class="spacer"></span>
@@ -138,6 +144,7 @@ function sheet(t, kind) {
   kind ||= t ? kindOf(t) : 'next';
   t = t || { dest: '', from: '', start: '', end: '', time: '', by: 'avion', seat: '', budget: 0, image: '' };
   const pic = photoField(t.image);
+  let picked = !!t.country;
   openSheet(`
     <h2>${isNew ? 'Călătorie nouă' : 'Editează călătoria'}</h2>
     <form data-submit="tr-save" class="trip-form ${t.start ? 'dated' : ''}">
@@ -145,7 +152,9 @@ function sheet(t, kind) {
         <div class="chips wrap">${Object.entries(LISTS).map(([k, [label]]) => `<label class="chip pick"><input class="sr-only" type="radio" name="kind" value="${k}" ${k === kind ? 'checked' : ''}>${label}</label>`).join('')}</div></fieldset>
       ${pic.html}
       <label class="field"><span>Locul</span>
-        <input class="input" name="dest" required maxlength="50" value="${esc(t.dest)}" placeholder="ex. Milano" autocomplete="off"></label>
+        <input class="input" name="dest" data-input="tr-guess" required maxlength="50" value="${esc(t.dest)}" placeholder="ex. Milano" autocomplete="off"></label>
+      <label class="field only-been"><span>Țara (pentru hartă)</span>
+        <select class="select" name="country" data-change="tr-country">${countryOptions(t.country || spot(t)?.c)}</select></label>
       <label class="field for-been"><span>Anul (opțional)</span>
         <input class="input" name="year" inputmode="numeric" maxlength="4" value="${t.year || ''}" placeholder="ex. 2024" autocomplete="off"></label>
       <div class="grid-2 for-dates">
@@ -166,6 +175,9 @@ function sheet(t, kind) {
       ${isNew ? '' : '<button type="button" class="btn danger block" data-act="tr-delete">Șterge călătoria</button>'}
     </form>`, {
     ...pic.actions,
+    // Fills in the country from the name, until she picks one herself.
+    'tr-guess': el => { const sel = el.form.elements.country, g = guess(el.value); if (g && !picked) sel.value = g.c; },
+    'tr-country': () => { picked = true; },
     'tr-save': async form => {
       const f = formData(form), btn = form.querySelector('.btn.block');
       const been = f.kind === 'been', wish = f.kind === 'wish', now = today();
@@ -173,6 +185,8 @@ function sheet(t, kind) {
       const start = wish || (been && !t.start) ? '' : f.start, end = start ? f.end : '';
       const year = been && !start ? +f.year || 0 : 0;
       const data = { dest: f.dest.trim(), from: f.from.trim(), start, end, year, been, time: f.time, by: f.by || 'avion', seat: f.seat.trim(), budget: Math.max(0, num(f.budget) || 0) };
+      data.country = been ? f.country : t.country || '';
+      data.pin = data.country === t.country && data.dest === t.dest ? t.pin || null : null;   // a pin placed by hand belongs to that place
       if (!data.dest || btn.disabled) return;
       if (f.kind === 'next' && !start) { toast('Pune data plecării sau alege „Îmi doresc”'); return; }
       if (end && end < start) { toast('Întoarcerea e înainte de plecare. Verifică datele.'); return; }
@@ -228,12 +242,14 @@ function moneySheet(id) {
 
 export default {
   render,
-  after(root) {
+  after(root, sub) {
+    if (sub === 'harta') mapAfter(root, past());
     const bar = moved && root.querySelector(`[data-bar="${moved.id}"]`);
     if (bar && !matchMedia('(prefers-reduced-motion: reduce)').matches) bar.animate([{ transform: `translateX(${moved.from - 100}%)` }, {}], { duration: 450, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     moved = null;
   },
   actions: {
+    ...mapActions,
     'tr-new': el => sheet(null, el.dataset.k),
     'tr-plan': el => sheet(state.trips.find(t => t.id === el.dataset.id), 'next'),
     'tr-jump': el => {
