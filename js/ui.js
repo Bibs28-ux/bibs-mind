@@ -1,4 +1,5 @@
 // Small helpers shared by every view.
+import { leave } from './motion.js';
 
 export const esc = (s = '') => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -68,9 +69,9 @@ let cameFrom = null;
 /** The page behind an open sheet can't be reached with the keyboard or VoiceOver. */
 const blockPage = on => document.querySelectorAll('#view, .tabbar').forEach(x => { x.inert = on; });
 export function openSheet(html, actions = {}) {
-  const host = document.getElementById('sheet');
+  const host = document.getElementById('sheet'), swap = !host.hidden;
   if (host.hidden) cameFrom = document.activeElement;
-  host.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grabber"></div><button class="sheet-close" type="button" data-act="close-sheet" aria-label="Închide">✕</button>${html}</div>`;
+  host.innerHTML = `<div class="sheet ${swap ? 'swap' : ''}" role="dialog" aria-modal="true" tabindex="-1"><div class="grabber"></div><button class="sheet-close" type="button" data-act="close-sheet" aria-label="Închide">✕</button>${html}</div>`;
   host.hidden = false;
   sheetActions = actions;
   blockPage(true);
@@ -83,6 +84,7 @@ export function openSheet(html, actions = {}) {
 }
 export function closeSheet() {
   const host = document.getElementById('sheet');
+  if (!host.hidden) leave(host);
   host.hidden = true;
   host.innerHTML = '';
   sheetActions = {};
@@ -94,10 +96,10 @@ export const getSheetActions = () => sheetActions;
 
 /** Drag the sheet down (when it is scrolled to the top) to close it. */
 function enableSwipeDown(sheet) {
-  let startY = null, dy = 0;
+  let startY = null, dy = 0, t0 = 0;
   sheet.addEventListener('touchstart', e => {
     if (sheet.scrollTop > 0 || e.target.closest('input, textarea, select')) { startY = null; return; }
-    startY = e.touches[0].clientY; dy = 0;
+    startY = e.touches[0].clientY; dy = 0; t0 = e.timeStamp;
     sheet.style.transition = 'none';
   }, { passive: true });
   sheet.addEventListener('touchmove', e => {
@@ -106,12 +108,13 @@ function enableSwipeDown(sheet) {
     if (dy > 0 && sheet.scrollTop <= 0) sheet.style.transform = `translateY(${dy}px)`;
     else { dy = 0; sheet.style.transform = ''; }
   }, { passive: true });
-  sheet.addEventListener('touchend', () => {
+  sheet.addEventListener('touchend', e => {
     if (startY === null) return;
     startY = null;
-    sheet.style.transition = 'transform .2s ease';
-    if (dy > 110) { sheet.style.transform = 'translateY(100%)'; setTimeout(closeSheet, 180); }
-    else sheet.style.transform = '';
+    // Far enough, or a quick flick.
+    if (dy > 110 || (dy > 24 && dy / (e.timeStamp - t0) > .5)) { closeSheet(); return; }
+    sheet.style.transition = 'transform .35s cubic-bezier(.32, .72, 0, 1)';
+    sheet.style.transform = '';
   });
 }
 

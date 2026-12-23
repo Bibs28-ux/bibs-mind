@@ -20,6 +20,7 @@ import * as sync from './sync.js';
 import { initImages } from './images.js';
 import { playIntro } from './intro.js';
 import { markNav } from './nav.js';
+import { watch } from './motion.js';
 
 playIntro(today());
 
@@ -78,11 +79,14 @@ function render() {
   const restore = onItsOwn ? keepFields() : null;
   current = views[r.name];
   const scrollY = key === lastRoute ? window.scrollY : 0;
+  // Things glide only when she did something; a sync in the background just updates what she sees.
+  const glide = lastRoute && !onItsOwn ? watch(root, key !== lastRoute) : null;
   root.innerHTML = current.render(r.sub, r.params);
   restore?.();
   twoColumns(root, r.name, r.sub);
   current.after?.(root, r.sub, key !== lastRoute);
   window.scrollTo(0, scrollY);
+  glide?.();
   markNav(r.name, r.sub, key !== lastRoute, !lastRoute);
   lastRoute = key;
 
