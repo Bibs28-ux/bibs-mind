@@ -740,6 +740,28 @@ fieldset.plain legend { font-size: calc(13 * var(--u)); color: var(--muted); pad
 .ticket-line { height: 28px; display: grid; place-items: center; background: linear-gradient(90deg, rgba(120, 60, 90, .35) 50%, transparent 0) center / 8px 1.5px repeat-x; }
 .ticket-line svg { width: 32px; height: 28px; padding: 0 3px; background: #fffafa; fill: none; stroke: #b8285a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ticket-info b { display: block; font-weight: 500; font-size: calc(16 * var(--u)); margin-top: 2px; overflow-wrap: anywhere; }
+/* Three lists, each with its own colour: next rose, wish lilac, been peach. */
+.trip-list, .trip-count { --dot: #d9487a; }
+.wish { --dot: #8a6fd8; }
+.been { --dot: #d98a4e; }
+.trip-list { margin-top: 26px; scroll-margin-top: 14px; }
+.trip-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.trip-head h2 { font-family: var(--serif); font-weight: 400; font-size: calc(24 * var(--uh)); line-height: 1.2; outline: none; }
+.trip-head > i, .trip-count i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+.trip-count button { padding: 12px 6px; text-align: center; border-radius: var(--r-lg); }
+.trip-count span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.trip-count i { width: 8px; height: 8px; }
+.trip-none { display: grid; gap: 4px; width: 100%; padding: 18px 20px; text-align: left; border: 1.5px dashed rgba(120, 60, 90, .3); border-radius: var(--r-lg); }
+.trip-none b { font-weight: 500; }
+.memories { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.memory { text-align: left; padding: 0; display: grid; align-content: start; }
+.memory .project-img { height: 104px; }
+.memory .project-txt { padding: 12px 16px 16px; gap: 4px; }
+.memory .project-txt b { font-size: calc(18 * var(--uh)); }
+.big-text .memories { grid-template-columns: minmax(0, 1fr); }
+.trip-form .for-been, .trip-form:has([value="been"]:checked) .not-been, .trip-form:not(:has([value="next"]:checked)) .for-next,
+.trip-form:has([value="wish"]:checked) .for-dates, .trip-form:not(.dated):has([value="been"]:checked) .for-dates { display: none; }
+.trip-form:not(.dated):has([value="been"]:checked) .for-been { display: grid; }
 .trip-dot { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ffe1cf; }
 .trip-dot svg { width: 22px; height: 22px; fill: none; stroke: #b8285a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 

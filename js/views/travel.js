@@ -1,4 +1,4 @@
-// Călătorii: the next departure as a ticket, and every trip with what was set aside for it.
+// Călătorii: the next departure as a ticket, then three lists: what comes next, where she dreams to go, where she has been.
 // Money set aside is a list of deposits, so adding on the phone and on the laptop both count after a sync.
 import { state, update } from '../store.js';
 import { remove } from '../undo.js';
@@ -19,26 +19,28 @@ const endOf = t => t.end || t.start;
 const isPast = (t, d = today()) => !!t.start && endOf(t) < d;
 const look = t => 'g' + [...t.id].reduce((n, c) => n + c.charCodeAt(0), 0) % 5;
 export const savedFor = t => (t.deposits || []).reduce((n, x) => n + x.amount, 0);
-/** Coming trips first by date, then the ones without a date. */
-const coming = () => state.trips.filter(t => !isPast(t)).sort((a, b) => (a.start || '9').localeCompare(b.start || '9') || a.createdAt - b.createdAt);
-const past = () => state.trips.filter(t => isPast(t)).sort((a, b) => b.start.localeCompare(a.start));
+/** Which list a trip belongs to. A finished trip moves to "Am fost" by itself; without a date it is a wish. */
+const kindOf = (t, d = today()) => t.been || isPast(t, d) ? 'been' : t.start ? 'next' : 'wish';
+const inList = k => state.trips.filter(t => kindOf(t) === k);
+const whenBeen = t => t.start || (t.year ? String(t.year) : '');
+const coming = () => inList('next').sort((a, b) => a.start.localeCompare(b.start) || a.createdAt - b.createdAt);
+const wishes = () => inList('wish').sort((a, b) => a.createdAt - b.createdAt);
+const past = () => inList('been').sort((a, b) => whenBeen(b).localeCompare(whenBeen(a)) || b.createdAt - a.createdAt);
 
 function when(t, d = today()) {
-  if (!t.start) return 'Într-o zi';
-  if (isPast(t, d)) return `${shortDate(t.start)} ${t.start.slice(0, 4)}`;
   const n = daysBetween(d, t.start);
   if (n > 1) return `Peste ${zile(n)}`;
   if (n === 1) return 'Pleci mâine';
   if (n === 0) return 'Pleci azi';
   return `Ziua ${1 - n} din ${daysBetween(t.start, endOf(t)) + 1}`;
 }
-const dates = t => !t.start ? 'fără dată încă' : t.end && t.end !== t.start ? `${shortDate(t.start)} – ${shortDate(t.end)}` : shortDate(t.start);
+const dates = t => t.end && t.end !== t.start ? `${shortDate(t.start)} – ${shortDate(t.end)}` : shortDate(t.start);
 const pctOf = t => t.budget ? Math.min(100, Math.max(0, Math.round(savedFor(t) / t.budget * 100))) : 0;
 
 /** For the home page: a departure in the next two weeks, or the trip she is on. */
 export function tripCard() {
   const t = coming()[0];
-  if (!t?.start || t.start > addDays(today(), 14)) return '';
+  if (!t || t.start > addDays(today(), 14)) return '';
   return `
         <a class="glass card row" href="#/calatorii">
           <span class="trip-dot">${svg(t.by)}</span>
@@ -71,81 +73,114 @@ function ticket(t) {
 
 let moved = null;   // { id, from }: the savings bar slides from its old value
 function card(t) {
-  const saved = Math.round(savedFor(t)), pct = pctOf(t), left = t.budget - saved, old = isPast(t);
+  const saved = Math.round(savedFor(t)), pct = pctOf(t), left = t.budget - saved, wish = kindOf(t) === 'wish';
   return `
     <section class="glass project trip">
       <button class="project-open" data-act="tr-edit" data-id="${t.id}">
-        <span class="project-img ${t.image ? '' : look(t)}" ${t.image ? `style="background-image:url(${imageUrl(t.image)})"` : ''}><span class="badge">${when(t)}</span></span>
-        <span class="project-txt"><b>${esc(t.dest)}</b><span class="muted">${dates(t)}</span></span>
+        ${photo(t, wish ? '' : when(t))}
+        <span class="project-txt"><b>${esc(t.dest)}</b>${wish ? '' : `<span class="muted">${dates(t)}</span>`}</span>
         <span class="sr-only">Editează</span>
       </button>
       <div class="project-foot">
-        ${t.budget && (saved || !old) ? `
+        ${t.budget ? `
           <div class="row small"><span>${saved ? `${lei(saved)} din ${lei(t.budget)}` : `Buget: ${lei(t.budget)}`}</span><span class="spacer"></span><b>${pct}%</b></div>
           <div class="progress slide" aria-hidden="true"><i data-bar="${t.id}" style="transform:translateX(${pct - 100}%)"></i></div>
-          ${old ? '' : `<p class="muted small">${left > 0 ? `Mai sunt ${lei(left)} de strâns.` : 'Bugetul e strâns. Poftă de drum!'}</p>`}` : ''}
-        ${old ? '' : t.budget ? `<button class="btn ${left > 0 ? '' : 'soft'} block" data-act="tr-save-money" data-id="${t.id}" aria-label="Pune bani deoparte pentru ${esc(t.dest)}">Pune bani deoparte</button>`
-          : `<button class="btn soft block" data-act="tr-edit" data-id="${t.id}">Adaugă un buget</button>`}
+          <p class="muted small">${left > 0 ? `Mai sunt ${lei(left)} de strâns.` : wish ? 'Bugetul e strâns. Mai rămâne să alegi data.' : 'Bugetul e strâns. Poftă de drum!'}</p>` : ''}
+        ${t.budget ? `<button class="btn ${left > 0 && !wish ? '' : 'soft'} block" data-act="tr-save-money" data-id="${t.id}" aria-label="Pune bani deoparte pentru ${esc(t.dest)}">Pune bani deoparte</button>`
+          : wish ? '' : `<button class="btn soft block" data-act="tr-edit" data-id="${t.id}">Adaugă un buget</button>`}
+        ${wish ? `<button class="btn soft block" data-act="tr-plan" data-id="${t.id}" aria-label="Alege data pentru ${esc(t.dest)}">Alege data</button>` : ''}
       </div>
     </section>`;
 }
+const photo = (t, badge) => `<span class="project-img ${t.image ? '' : look(t)}" ${t.image ? `style="background-image:url(${imageUrl(t.image)})"` : ''}>${badge ? `<span class="badge">${badge}</span>` : ''}</span>`;
+
+/** Been there: a small photo tile, nothing left to do on it. */
+function memory(t) {
+  const y = t.start ? `${dates(t)} ${t.start.slice(0, 4)}` : t.year || '';
+  return `
+    <button class="glass project memory" data-act="tr-edit" data-id="${t.id}">
+      ${photo(t, '')}
+      <span class="project-txt"><b>${esc(t.dest)}</b>${y ? `<span class="muted">${y}</span>` : ''}</span>
+      <span class="sr-only">Editează</span>
+    </button>`;
+}
+
+const LISTS = {
+  next: ['Urmează', 'Călătoriile cu dată stabilită.', 'Adaugă o călătorie cu dată'],
+  wish: ['Îmi doresc', 'Merge și fără dată. Când știi când pleci, alegi data și trece la „Urmează”.', 'Adaugă un loc unde vrei să ajungi'],
+  been: ['Am fost', 'Locurile în care ai ajuns deja.', 'Adaugă un loc în care ai fost'],
+};
 
 function render() {
-  const next = coming(), old = past(), first = next[0]?.start ? next[0] : null;
+  const lists = { been: past(), next: coming(), wish: wishes() };
   const head = `
     <header class="topbar">
-      <div><h1 class="page-title">Călătorii</h1><p class="page-sub">Unde mergi și unde visezi să ajungi</p></div>
-      <button class="icon-btn" data-act="tr-new" aria-label="Călătorie nouă">${icon.plus}</button>
+      <div><h1 class="page-title">Călătorii</h1><p class="page-sub">Unde ai fost, unde mergi și unde visezi să ajungi</p></div>
     </header>`;
-  if (!state.trips.length) return `${head}
-    <section class="glass card empty-hero">
-      <p class="lead">Unde ai vrea să ajungi?</p>
-      <p class="muted small">Merge și fără dată. Pui o poză, un buget și strângi câte puțin.</p>
-      <button class="btn accent block" data-act="tr-new">Adaugă prima călătorie</button>
+  const section = (k, body) => `
+    <section class="trip-list ${k}" id="trips-${k}" aria-labelledby="trips-${k}-h">
+      <div class="trip-head"><i aria-hidden="true"></i><h2 id="trips-${k}-h" tabindex="-1">${LISTS[k][0]}</h2><span class="muted">${lists[k].length || ''}</span><span class="spacer"></span>
+        <button class="icon-btn" data-act="tr-new" data-k="${k}" aria-label="${LISTS[k][2]}">${icon.plus}</button></div>
+      ${lists[k].length ? body : `<button class="trip-none" data-act="tr-new" data-k="${k}"><b>${LISTS[k][2]}</b><span class="muted small">${LISTS[k][1]}</span></button>`}
     </section>`;
   return `${head}
-    ${first ? ticket(first) : ''}
-    ${next.length ? `<div class="ch-list trips">${next.map(card).join('')}</div>` : ''}
-    ${old.length ? `<h2 class="group-label">Amintiri</h2><div class="ch-list trips">${old.map(card).join('')}</div>` : ''}`;
+    <nav class="stats trip-count" aria-label="Sari la">
+      ${Object.keys(LISTS).map(k => `<button class="glass ${k}" data-act="tr-jump" data-k="${k}"><b>${lists[k].length}</b><span><i aria-hidden="true"></i>${LISTS[k][0]}</span></button>`).join('')}
+    </nav>
+    ${section('next', `${lists.next.length ? ticket(lists.next[0]) : ''}<div class="ch-list trips">${lists.next.map(card).join('')}</div>`)}
+    ${section('wish', `<div class="ch-list trips">${lists.wish.map(card).join('')}</div>`)}
+    ${section('been', `<div class="memories">${lists.been.map(memory).join('')}</div>`)}`;
 }
 
 /* ---------- Sheets ---------- */
-function sheet(t) {
+function sheet(t, kind) {
   const isNew = !t;
+  kind ||= t ? kindOf(t) : 'next';
   t = t || { dest: '', from: '', start: '', end: '', time: '', by: 'avion', seat: '', budget: 0, image: '' };
-  const photo = photoField(t.image);
+  const pic = photoField(t.image);
   openSheet(`
     <h2>${isNew ? 'Călătorie nouă' : 'Editează călătoria'}</h2>
-    <form data-submit="tr-save">
-      ${photo.html}
-      <label class="field"><span>Unde mergi</span>
+    <form data-submit="tr-save" class="trip-form ${t.start ? 'dated' : ''}">
+      <fieldset class="field plain"><legend>Unde o pun</legend>
+        <div class="chips wrap">${Object.entries(LISTS).map(([k, [label]]) => `<label class="chip pick"><input class="sr-only" type="radio" name="kind" value="${k}" ${k === kind ? 'checked' : ''}>${label}</label>`).join('')}</div></fieldset>
+      ${pic.html}
+      <label class="field"><span>Locul</span>
         <input class="input" name="dest" required maxlength="50" value="${esc(t.dest)}" placeholder="ex. Milano" autocomplete="off"></label>
-      <div class="grid-2">
-        <label class="field"><span>Plecare (opțional)</span><input class="input" name="start" type="date" value="${t.start}"></label>
+      <label class="field for-been"><span>Anul (opțional)</span>
+        <input class="input" name="year" inputmode="numeric" maxlength="4" value="${t.year || ''}" placeholder="ex. 2024" autocomplete="off"></label>
+      <div class="grid-2 for-dates">
+        <label class="field"><span>Plecare</span><input class="input" name="start" type="date" value="${t.start}"></label>
         <label class="field"><span>Întoarcere</span><input class="input" name="end" type="date" value="${t.end}"></label>
       </div>
-      <label class="field"><span>Buget în lei (opțional)</span>
+      <label class="field not-been"><span>Buget în lei (opțional)</span>
         <input class="input" name="budget" inputmode="decimal" maxlength="10" value="${t.budget || ''}" placeholder="ex. 3000" autocomplete="off"></label>
-      <fieldset class="field plain"><legend>Cu ce mergi</legend>
+      <fieldset class="field plain for-next"><legend>Cu ce mergi</legend>
         <div class="chips wrap">${Object.entries(BY).map(([k, [label]]) => `<label class="chip pick"><input class="sr-only" type="radio" name="by" value="${k}" ${k === t.by ? 'checked' : ''}>${label}</label>`).join('')}</div></fieldset>
-      <div class="grid-2">
+      <div class="grid-2 for-next">
         <label class="field"><span>De la</span><input class="input" name="from" maxlength="40" value="${esc(t.from)}" placeholder="ex. București" autocomplete="off"></label>
         <label class="field"><span>Ora plecării</span><input class="input" name="time" type="time" value="${esc(t.time)}"></label>
       </div>
-      <label class="field"><span>Loc sau rezervare (opțional)</span>
+      <label class="field for-next"><span>Loc sau rezervare (opțional)</span>
         <input class="input" name="seat" maxlength="40" value="${esc(t.seat)}" placeholder="ex. 14A" autocomplete="off"></label>
       <button class="btn block">${isNew ? 'Adaugă călătoria' : 'Salvează'}</button>
       ${isNew ? '' : '<button type="button" class="btn danger block" data-act="tr-delete">Șterge călătoria</button>'}
     </form>`, {
-    ...photo.actions,
+    ...pic.actions,
     'tr-save': async form => {
       const f = formData(form), btn = form.querySelector('.btn.block');
-      const data = { dest: f.dest.trim(), from: f.from.trim(), start: f.start, end: f.start ? f.end : '', time: f.time, by: f.by || 'avion', seat: f.seat.trim(), budget: Math.max(0, num(f.budget) || 0) };
+      const been = f.kind === 'been', wish = f.kind === 'wish', now = today();
+      // Fields that are hidden for the chosen list don't count: a wish has no dates, a new memory only a year.
+      const start = wish || (been && !t.start) ? '' : f.start, end = start ? f.end : '';
+      const year = been && !start ? +f.year || 0 : 0;
+      const data = { dest: f.dest.trim(), from: f.from.trim(), start, end, year, been, time: f.time, by: f.by || 'avion', seat: f.seat.trim(), budget: Math.max(0, num(f.budget) || 0) };
       if (!data.dest || btn.disabled) return;
-      if (!f.start && f.end) { toast('Pune și data plecării'); return; }
-      if (data.end && data.end < data.start) { toast('Întoarcerea e înainte de plecare. Verifică datele.'); return; }
+      if (f.kind === 'next' && !start) { toast('Pune data plecării sau alege „Îmi doresc”'); return; }
+      if (end && end < start) { toast('Întoarcerea e înainte de plecare. Verifică datele.'); return; }
+      if (f.kind === 'next' && (end || start) < now) { toast('Data a trecut. Schimb-o sau alege „Am fost”.'); return; }
+      if (been && start > now) { toast('Data e în viitor. Schimb-o sau alege „Urmează”.'); return; }
+      if (year && (year < 1900 || year > +now.slice(0, 4))) { toast('Verifică anul'); return; }
       btn.disabled = true;
-      try { data.image = await photo.save(); } catch { btn.disabled = false; toast('Nu am putut salva poza'); return; }
+      try { data.image = await pic.save(); } catch { btn.disabled = false; toast('Nu am putut salva poza'); return; }
       update(s => {
         const cur = s.trips.find(x => x.id === t.id);
         if (cur) Object.assign(cur, data); else if (isNew) s.trips.push({ id: uid(), ...data, deposits: [], createdAt: Date.now() });
@@ -199,7 +234,13 @@ export default {
     moved = null;
   },
   actions: {
-    'tr-new': () => sheet(null),
+    'tr-new': el => sheet(null, el.dataset.k),
+    'tr-plan': el => sheet(state.trips.find(t => t.id === el.dataset.id), 'next'),
+    'tr-jump': el => {
+      const h = document.getElementById(`trips-${el.dataset.k}-h`);
+      h.closest('section').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      h.focus({ preventScroll: true });
+    },
     'tr-edit': el => sheet(state.trips.find(t => t.id === el.dataset.id)),
     'tr-save-money': el => moneySheet(el.dataset.id),
   },
